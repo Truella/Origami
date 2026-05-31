@@ -33,7 +33,61 @@ export default function RootLayout({
       lang="en"
       className={`${ibmPlexMono.variable} ${dmSans.variable} ${jetBrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="bg-forge-void text-forge-silver font-body min-h-full">
+        <div className="flex h-screen overflow-hidden">
+          {/* Sidebar: 280px wide, fixed */}
+          <aside className="w-[280px] shrink-0 bg-forge-steel border-r border-forge-rim flex flex-col">
+            <div className="p-4 border-b border-forge-rim">
+              <span className="font-display text-forge-ember text-lg">
+                Origami
+              </span>
+            </div>
+            {/* Placeholder slots for SchemaPanel, HistoryPanel, PresetsPanel */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-6">
+              <div className="text-forge-ash text-sm">Schema — coming soon</div>
+              <div className="text-forge-ash text-sm">
+                History — coming soon
+              </div>
+              <div className="text-forge-ash text-sm">
+                Presets — coming soon
+              </div>
+            </div>
+          </aside>
+
+          {/* Main area */}
+          <main className="flex-1 flex flex-col overflow-hidden">
+            {/* Top nav bar */}
+            <header className="h-12 bg-forge-steel border-b border-forge-rim flex items-center justify-between px-4 shrink-0">
+              <span className="text-forge-ash text-sm font-mono">
+                Visual Query Builder
+              </span>
+              {/* Theme toggle placeholder */}
+              <button className="text-forge-ash text-sm">Theme</button>
+            </header>
+
+            {/* Content area: builder (top) + preview + results (bottom) */}
+            <div className="flex-1 overflow-hidden flex flex-col divide-y divide-forge-rim">
+              {/* Builder zone */}
+              <section className="flex-1 overflow-y-auto p-6 min-h-[200px]">
+                {children}
+              </section>
+              {/* Preview + Results zone */}
+              <section className="h-[340px] flex divide-x divide-forge-rim">
+                <div className="flex-1 p-4 overflow-auto">
+                  <div className="text-forge-ash text-sm">
+                    Query Preview — coming soon
+                  </div>
+                </div>
+                <div className="flex-1 p-4 overflow-auto">
+                  <div className="text-forge-ash text-sm">
+                    Results — coming soon
+                  </div>
+                </div>
+              </section>
+            </div>
+          </main>
+        </div>
+      </body>
     </html>
   );
 }
