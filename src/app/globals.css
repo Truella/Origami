@@ -1,25 +1,25 @@
 @import "tailwindcss";
-
-@theme {
-    --color-forge-void: #0a0a0b;
-    --color-forge-steel: #1a1a1f;
-    --color-forge-plate: #242429;
-    --color-forge-rim: #3a3a42;
-    --color-forge-ash: #6b6b7a;
-    --color-forge-silver: #c4c4cc;
-    --color-forge-white: #f0f0f4;
-    --color-forge-ember: #f97316;
-    --color-forge-ember-dim: #7c3912;
-    --color-forge-spark: #fbbf24;
-    --color-forge-danger: #ef4444;
-    --color-forge-safe: #22c55e;
-}
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is([data-theme="dark"] *));
 
 @theme inline {
+    /* Forge tokens — point to runtime CSS vars so they respond to theme switching */
+    --color-forge-void: var(--forge-void);
+    --color-forge-steel: var(--forge-steel);
+    --color-forge-plate: var(--forge-plate);
+    --color-forge-rim: var(--forge-rim);
+    --color-forge-ash: var(--forge-ash);
+    --color-forge-silver: var(--forge-silver);
+    --color-forge-white: var(--forge-white);
+    --color-forge-ember: var(--forge-ember);
+    --color-forge-ember-dim: var(--forge-ember-dim);
+    --color-forge-spark: var(--forge-spark);
+    --color-forge-danger: var(--forge-danger);
+    --color-forge-safe: var(--forge-safe);
+
+    /* Shadcn tokens */
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --font-display: var(--font-display);
@@ -66,18 +66,21 @@
 }
 
 :root {
-    --color-forge-void: #0a0a0b;
-    --color-forge-steel: #1a1a1f;
-    --color-forge-plate: #242429;
-    --color-forge-rim: #3a3a42;
-    --color-forge-ash: #6b6b7a;
-    --color-forge-silver: #c4c4cc;
-    --color-forge-white: #f0f0f4;
-    --color-forge-ember: #f97316;
-    --color-forge-ember-dim: #7c3912;
-    --color-forge-spark: #fbbf24;
-    --color-forge-danger: #ef4444;
-    --color-forge-safe: #22c55e;
+    /* Forge runtime vars — dark is default */
+    --forge-void: #0a0a0b;
+    --forge-steel: #1a1a1f;
+    --forge-plate: #242429;
+    --forge-rim: #3a3a42;
+    --forge-ash: #6b6b7a;
+    --forge-silver: #c4c4cc;
+    --forge-white: #f0f0f4;
+    --forge-ember: #f97316;
+    --forge-ember-dim: #7c3912;
+    --forge-spark: #fbbf24;
+    --forge-danger: #ef4444;
+    --forge-safe: #22c55e;
+
+    /* Shadcn light defaults */
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -112,19 +115,22 @@
     --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
-    --color-forge-void: #0a0a0b;
-    --color-forge-steel: #1a1a1f;
-    --color-forge-plate: #242429;
-    --color-forge-rim: #3a3a42;
-    --color-forge-ash: #6b6b7a;
-    --color-forge-silver: #c4c4cc;
-    --color-forge-white: #f0f0f4;
-    --color-forge-ember: #f97316;
-    --color-forge-ember-dim: #7c3912;
-    --color-forge-spark: #fbbf24;
-    --color-forge-danger: #ef4444;
-    --color-forge-safe: #22c55e;
+[data-theme="dark"] {
+    /* Forge dark vars — same as :root since dark is default */
+    --forge-void: #0a0a0b;
+    --forge-steel: #1a1a1f;
+    --forge-plate: #242429;
+    --forge-rim: #3a3a42;
+    --forge-ash: #6b6b7a;
+    --forge-silver: #c4c4cc;
+    --forge-white: #f0f0f4;
+    --forge-ember: #f97316;
+    --forge-ember-dim: #7c3912;
+    --forge-spark: #fbbf24;
+    --forge-danger: #ef4444;
+    --forge-safe: #22c55e;
+
+    /* Shadcn dark overrides */
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.205 0 0);
@@ -156,6 +162,50 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
+}
+
+[data-theme="light"] {
+    /* Forge light vars — inverted surface colors */
+    --forge-void: #f0f0f4;
+    --forge-steel: #e4e4e8;
+    --forge-plate: #d8d8dc;
+    --forge-rim: #c0c0c8;
+    --forge-ash: #6b6b7a;
+    --forge-silver: #2a2a30;
+    --forge-white: #0a0a0b;
+    --forge-ember: #f97316;
+    --forge-ember-dim: #7c3912;
+    --forge-spark: #d97706;
+    --forge-danger: #ef4444;
+    --forge-safe: #16a34a;
+
+    /* Shadcn light values — already in :root but explicit here for clarity */
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
 }
 
 @layer base {
