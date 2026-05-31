@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 function SunIcon() {
   return (
@@ -49,11 +49,20 @@ function MoonIcon() {
   );
 }
 
+// SSR-safe mount detection: server snapshot = false, client snapshot = true
+function useIsMounted() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+}
+
 export default function ThemeToggle() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsMounted();
 
-  useEffect(() => setMounted(true), []);
+  // Avoid hydration mismatch — only render after client mount
   if (!mounted) return null;
 
   const isDark = theme === "dark";
