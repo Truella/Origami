@@ -22,7 +22,6 @@ describe('Schema Switching and ValueInput', () => {
     const schemaSelector = screen.getByTestId('schema-selector')
     fireEvent.change(schemaSelector, { target: { value: 'orders' } })
     
-    const fieldSelector = screen.getByTestId('field-selector')
     // Users has "Email", Orders has "Order ID"
     expect(screen.getByText('Order ID')).toBeInTheDocument()
     expect(screen.queryByText('Email')).not.toBeInTheDocument() // Email is in users, not orders
@@ -105,7 +104,6 @@ describe('Schema Switching and ValueInput', () => {
     const fieldSelector = screen.getByTestId('field-selector')
     fireEvent.change(fieldSelector, { target: { value: 'age' } })
     
-    const operatorSelector = screen.getByTestId('operator-selector')
     // "Contains" label for 'contains' operator
     expect(screen.queryByText('Contains')).not.toBeInTheDocument()
   })
@@ -116,7 +114,6 @@ describe('Schema Switching and ValueInput', () => {
     const fieldSelector = screen.getByTestId('field-selector')
     fireEvent.change(fieldSelector, { target: { value: 'name' } })
     
-    const operatorSelector = screen.getByTestId('operator-selector')
     expect(screen.getByText('Contains')).toBeInTheDocument()
   })
 })

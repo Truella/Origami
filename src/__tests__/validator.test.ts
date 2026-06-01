@@ -86,7 +86,7 @@ describe('validateTree', () => {
     // In current implementation, root group won't have an error because it contains a group child.
     // We expect errors on: Rule 1, Nested Group, and Rule 2.
     const rule1Id = tree.children[0].id
-    const nestedGroup = tree.children[1] as any
+    const nestedGroup = tree.children[1] as GroupNode
     const nestedRuleId = nestedGroup.children[0].id
     
     const errors = validateTree(tree, usersSchema)
@@ -117,7 +117,7 @@ describe('validateTree', () => {
     
     tree = addRule(tree, g2Id)
     // Find the rule IDs from the updated tree
-    const updatedG2 = tree.children[1] as any
+    const updatedG2 = tree.children[1] as GroupNode
     const r2Id = updatedG2.children[0].id
     const r3Id = updatedG2.children[1].id
     

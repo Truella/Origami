@@ -77,8 +77,6 @@ describe('ConditionGroup Integration', () => {
     fireEvent.click(screen.getByTestId('add-group'))
     
     // Find the nested group and add another group inside it
-    const nestedGroups = screen.getAllByTestId('condition-group')
-    // The second one is the nested group
     const nestedAddGroupBtn = screen.getAllByTestId('add-group')[1]
     fireEvent.click(nestedAddGroupBtn)
     

@@ -7,7 +7,7 @@ import {
   updateRule,
   moveNode,
 } from '@/lib/utils/nodeHelpers'
-import type { GroupNode } from '@/lib/queryEngine/types'
+import type { GroupNode, RuleNode } from '@/lib/queryEngine/types'
 
 describe('nodeHelpers', () => {
   describe('createEmptyTree', () => {
@@ -114,7 +114,7 @@ describe('nodeHelpers', () => {
       const tree = createEmptyTree()
       const ruleId = tree.children[0].id
       const result = updateRule(tree, ruleId, { field: 'name', value: 'Alice' })
-      const updatedRule = result.children[0] as any
+      const updatedRule = result.children[0] as RuleNode
       expect(updatedRule.field).toBe('name')
       expect(updatedRule.value).toBe('Alice')
     })
@@ -123,7 +123,7 @@ describe('nodeHelpers', () => {
       const tree = createEmptyTree()
       const ruleId = tree.children[0].id
       const result = updateRule(tree, ruleId, { value: 'Alice' })
-      const updatedRule = result.children[0] as any
+      const updatedRule = result.children[0] as RuleNode
       expect(updatedRule.field).toBe('') // default empty
       expect(updatedRule.operator).toBe('equals') // default
     })
@@ -136,7 +136,7 @@ describe('nodeHelpers', () => {
       
       const result = updateRule(tree, ruleId, { field: 'age' })
       const updatedNestedGroup = result.children[1] as GroupNode
-      const updatedRule = updatedNestedGroup.children[0] as any
+      const updatedRule = updatedNestedGroup.children[0] as RuleNode
       expect(updatedRule.field).toBe('age')
     })
 

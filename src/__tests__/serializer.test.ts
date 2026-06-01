@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { exportQuery, importQuery, isImportError } from '@/lib/queryEngine/serializer'
 import { createEmptyTree } from '@/lib/utils/nodeHelpers'
-import type { QueryTree, ImportError } from '@/lib/queryEngine/types'
+import type { ImportError } from '@/lib/queryEngine/types'
 
 describe('serializer', () => {
   const tree = createEmptyTree()
@@ -64,7 +64,7 @@ describe('serializer', () => {
 
     it('importQuery with nesting depth > 10 -> returns ImportError', () => {
       // Create a deeply nested tree
-      let deepTree: any = { id: 'leaf', type: 'rule', field: 'f', operator: 'eq', value: 'v' }
+      let deepTree: Record<string, unknown> = { id: 'leaf', type: 'rule', field: 'f', operator: 'eq', value: 'v' }
       for (let i = 0; i < 11; i++) {
         deepTree = { id: `g${i}`, type: 'group', logic: 'AND', children: [deepTree] }
       }
