@@ -8,6 +8,7 @@ import { DATASETS } from "@/lib/mockData";
 import { generateSQL } from "@/lib/queryEngine/generator";
 import type { Row } from "@/lib/queryEngine/types";
 import ResultsTable from "./ResultsTable";
+import EmptyState from "./EmptyState";
 
 export default function ResultsPanel() {
   const [isLoading, setIsLoading] = useState(false);
@@ -75,17 +76,11 @@ export default function ResultsPanel() {
             <span className="text-forge-ash text-sm animate-pulse">Running query...</span>
           </div>
         ) : !hasExecuted ? (
-          <div className="h-full flex flex-col items-center justify-center text-forge-ash">
-            <span className="text-lg mb-2">Ready to execute</span>
-            <p className="text-sm italic">Click the "Execute Query" button to see results.</p>
-          </div>
+          <EmptyState variant="idle" />
         ) : results && results.length > 0 ? (
           <ResultsTable rows={results} schemaKey={activeSchema} />
         ) : (
-          <div className="h-full flex flex-col items-center justify-center text-forge-ash">
-            <span className="text-lg mb-2">No results found</span>
-            <p className="text-sm italic">Adjust your conditions and try again.</p>
-          </div>
+          <EmptyState variant="no-results" />
         )}
       </div>
     </div>
