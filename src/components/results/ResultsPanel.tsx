@@ -7,6 +7,7 @@ import { executeQuery } from "@/lib/queryEngine/executor";
 import { DATASETS } from "@/lib/mockData";
 import { generateSQL } from "@/lib/queryEngine/generator";
 import type { Row } from "@/lib/queryEngine/types";
+import ResultsTable from "./ResultsTable";
 
 export default function ResultsPanel() {
   const [isLoading, setIsLoading] = useState(false);
@@ -79,14 +80,7 @@ export default function ResultsPanel() {
             <p className="text-sm italic">Click the "Execute Query" button to see results.</p>
           </div>
         ) : results && results.length > 0 ? (
-          <div className="text-forge-silver">
-            {/* Placeholder for ResultsTable */}
-            <p className="text-xs text-forge-ash mb-4 italic">ResultsTable coming in 06-B</p>
-            <pre className="text-xs font-mono">
-              {JSON.stringify(results.slice(0, 3), null, 2)}
-              {results.length > 3 && "\n..."}
-            </pre>
-          </div>
+          <ResultsTable rows={results} schemaKey={activeSchema} />
         ) : (
           <div className="h-full flex flex-col items-center justify-center text-forge-ash">
             <span className="text-lg mb-2">No results found</span>
