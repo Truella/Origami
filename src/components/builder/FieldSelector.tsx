@@ -24,6 +24,7 @@ function FieldSelector({ value, onChange, schemaKey }: FieldSelectorProps) {
     <select
       value={value}
       onChange={handleChange}
+      data-testid="field-selector"
       className="bg-forge-plate border border-forge-rim text-forge-silver rounded px-3 py-1.5 text-sm font-mono focus:border-forge-ember focus:outline-none"
     >
       <option value="">Select field...</option>

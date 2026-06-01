@@ -77,6 +77,7 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
           type={fieldType === 'date' ? 'date' : 'number'}
           value={value as string ?? ''}
           onChange={(e) => onChange(e.target.value, valueTo)}
+          data-testid="value-input-from"
           className={inputClass}
           placeholder="From"
         />
@@ -85,6 +86,7 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
           type={fieldType === 'date' ? 'date' : 'number'}
           value={valueTo as string ?? ''}
           onChange={(e) => onChange(value, e.target.value)}
+          data-testid="value-input-to"
           className={inputClass}
           placeholder="To"
         />
@@ -99,7 +101,7 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
 
   // Disabled when no field selected yet
   if (!fieldType) {
-    return <input type="text" value="" readOnly disabled className={disabledInputClass} placeholder="Select a field first" />
+    return <input type="text" value="" readOnly disabled data-testid="value-input-disabled" className={disabledInputClass} placeholder="Select a field first" />
   }
 
   // Type-aware inputs
@@ -110,6 +112,7 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
           type="text"
           value={value as string ?? ''}
           onChange={(e) => onChange(e.target.value)}
+          data-testid="value-input-string"
           className={inputClass}
           placeholder="Enter value..."
         />
@@ -121,6 +124,7 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
           type="number"
           value={value as string ?? ''}
           onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
+          data-testid="value-input-number"
           className={inputClass}
           placeholder="Enter number..."
         />
@@ -132,6 +136,7 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
           type="date"
           value={value as string ?? ''}
           onChange={(e) => onChange(e.target.value)}
+          data-testid="value-input-date"
           className={inputClass}
         />
       )
@@ -142,6 +147,7 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
         <select
           value={value as string ?? ''}
           onChange={(e) => onChange(e.target.value)}
+          data-testid="value-input-enum"
           className={inputClass}
         >
           <option value="">Select value...</option>
@@ -154,7 +160,7 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
 
     case 'boolean':
       return (
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4" data-testid="value-input-boolean">
           {(['true', 'false'] as const).map((opt) => (
             <label key={opt} className="flex items-center gap-1.5 text-forge-silver text-sm font-mono cursor-pointer">
               <input
