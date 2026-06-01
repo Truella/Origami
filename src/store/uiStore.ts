@@ -3,6 +3,7 @@ import { nanoid } from "nanoid";
 import type { QueryTree, SchemaKey } from "@/lib/queryEngine/types";
 import { useQueryStore } from "./queryStore";
 import { useSchemaStore } from "./schemaStore";
+import { SCHEMAS } from "@/lib/schemas";
 
 export interface HistoryEntry {
   id: string;
@@ -12,44 +13,53 @@ export interface HistoryEntry {
   schemaKey: SchemaKey;
 }
 
+export interface Preset {
+  id: string;
+  name: string;
+  tree: QueryTree;
+  schemaKey: SchemaKey;
+  createdAt: string;
+}
+
 interface UIStore {
   history: HistoryEntry[];
-  presets: []; // to be added in 07-D
+  presets: Preset[];
   addToHistory: (entry: Omit<HistoryEntry, "id" | "timestamp">) => void;
   loadFromHistory: (entryId: string) => void;
   clearHistory: () => void;
+  savePreset: (name: string) => void;
+  loadPreset: (presetId: string) => void;
+  deletePreset: (presetId: string) => void;
 }
 
-const STORAGE_KEY = "forge-history";
+const HISTORY_KEY = "forge-history";
+const PRESETS_KEY = "forge-presets";
 
-function loadHistoryFromStorage(): HistoryEntry[] {
+function loadFromStorage<T>(key: string): T[] {
   if (typeof window === "undefined") return [];
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(key);
     if (!stored) return [];
     const parsed = JSON.parse(stored);
-    if (Array.isArray(parsed)) {
-      // Basic validation: ensure it's an array and entries have IDs
-      return parsed.filter((entry) => entry && entry.id);
-    }
+    return Array.isArray(parsed) ? parsed : [];
   } catch (e) {
-    console.error("Failed to load history from localStorage", e);
+    console.error(`Failed to load ${key} from localStorage`, e);
+    return [];
   }
-  return [];
 }
 
-function saveHistoryToStorage(history: HistoryEntry[]) {
+function saveToStorage<T>(key: string, data: T[]) {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    localStorage.setItem(key, JSON.stringify(data));
   } catch (e) {
-    console.error("Failed to save history to localStorage", e);
+    console.error(`Failed to save ${key} to localStorage`, e);
   }
 }
 
 export const useUIStore = create<UIStore>()((set, get) => ({
-  history: loadHistoryFromStorage(),
-  presets: [],
+  history: loadFromStorage<HistoryEntry>(HISTORY_KEY),
+  presets: loadFromStorage<Preset>(PRESETS_KEY),
 
   addToHistory: (entry) => {
     const newEntry: HistoryEntry = {
@@ -60,7 +70,7 @@ export const useUIStore = create<UIStore>()((set, get) => ({
 
     set((state) => {
       const newHistory = [newEntry, ...state.history].slice(0, 20);
-      saveHistoryToStorage(newHistory);
+      saveToStorage(HISTORY_KEY, newHistory);
       return { history: newHistory };
     });
   },
@@ -76,7 +86,43 @@ export const useUIStore = create<UIStore>()((set, get) => ({
   clearHistory: () => {
     set({ history: [] });
     if (typeof window !== "undefined") {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(HISTORY_KEY);
     }
+  },
+
+  savePreset: (name) => {
+    const tree = useQueryStore.getState().tree;
+    const schemaKey = useSchemaStore.getState().activeSchema;
+
+    const newPreset: Preset = {
+      id: nanoid(),
+      name,
+      tree,
+      schemaKey,
+      createdAt: new Date().toISOString(),
+    };
+
+    set((state) => {
+      const newPresets = [...state.presets, newPreset];
+      saveToStorage(PRESETS_KEY, newPresets);
+      return { presets: newPresets };
+    });
+  },
+
+  loadPreset: (presetId) => {
+    const preset = get().presets.find((p) => p.id === presetId);
+    if (preset) {
+      useQueryStore.getState().setTree(preset.tree);
+      useSchemaStore.getState().setActiveSchema(preset.schemaKey);
+      useQueryStore.getState().revalidate(SCHEMAS[preset.schemaKey]);
+    }
+  },
+
+  deletePreset: (presetId) => {
+    set((state) => {
+      const newPresets = state.presets.filter((p) => p.id !== presetId);
+      saveToStorage(PRESETS_KEY, newPresets);
+      return { presets: newPresets };
+    });
   },
 }));
