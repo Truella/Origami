@@ -145,3 +145,33 @@ export function moveNode(
     targetGroup.children.splice(clampedIndex, 0, node)
   })
 }
+
+/**
+ * Computes rule count, group count (excluding root), and max depth.
+ */
+export function computeTreeStats(tree: QueryTree): {
+  ruleCount: number
+  groupCount: number
+  maxDepth: number
+} {
+  let ruleCount = 0
+  let groupCount = 0 // Excluding root
+
+  function traverse(node: QueryNode, depth: number): number {
+    if (node.type === 'rule') {
+      ruleCount++
+      return depth
+    }
+
+    if (depth > 0) groupCount++ // Don't count root
+
+    let maxChildDepth = depth
+    for (const child of node.children) {
+      maxChildDepth = Math.max(maxChildDepth, traverse(child, depth + 1))
+    }
+    return maxChildDepth
+  }
+
+  const maxDepth = traverse(tree, 0)
+  return { ruleCount, groupCount, maxDepth }
+}

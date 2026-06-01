@@ -1,19 +1,15 @@
 "use client";
 
-import React, { useCallback, useMemo, useRef, useState, useEffect } from "react";
+import React, { useCallback, useRef, useState, useEffect } from "react";
 
 import { SCHEMAS } from "@/lib/schemas";
 import { useQueryStore } from "@/store/queryStore";
 import { useSchemaStore } from "@/store/schemaStore";
-import type { SchemaKey, QueryNode } from "@/lib/queryEngine/types";
+import type { SchemaKey } from "@/lib/queryEngine/types";
 import { exportQuery, importQuery, isImportError } from "@/lib/queryEngine/serializer";
 
 import ConditionGroup from "./ConditionGroup";
-
-function countConditions(node: QueryNode): number {
-  if (node.type === "rule") return 1;
-  return node.children.reduce((acc, child) => acc + countConditions(child), 0);
-}
+import QueryStats from "./QueryStats";
 
 export default function QueryBuilder() {
   const tree = useQueryStore((s) => s.tree);
@@ -23,8 +19,6 @@ export default function QueryBuilder() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importErrorMessage, setImportError] = useState<string | null>(null);
-
-  const conditionCount = useMemo(() => countConditions(tree), [tree]);
 
   useEffect(() => {
     if (importErrorMessage) {
@@ -114,10 +108,6 @@ export default function QueryBuilder() {
           <span className="px-2 py-0.5 bg-forge-plate border border-forge-rim rounded text-forge-ember text-xs font-mono uppercase">
             {activeSchema}
           </span>
-
-          <span className="text-forge-ash text-xs">
-            {conditionCount} {conditionCount === 1 ? "condition" : "conditions"}
-          </span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -165,6 +155,8 @@ export default function QueryBuilder() {
       <div className="bg-forge-void rounded-lg">
         <ConditionGroup groupId={tree.id} depth={0} />
       </div>
+
+      <QueryStats />
     </div>
   );
 }
