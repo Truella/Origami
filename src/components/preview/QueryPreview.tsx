@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { useQueryStore } from "@/store/queryStore";
 import { useSchemaStore } from "@/store/schemaStore";
@@ -27,7 +27,10 @@ export default function QueryPreview() {
   const copyTrigger = useUIStore((s) => s.copyTrigger);
   const lastExecutedAt = useUIStore((s) => s.lastExecutedAt);
 
-  const sqlOutput = generateSQL(tree, activeSchema);
+  const sqlOutput = useMemo(() => generateSQL(tree, activeSchema), [tree, activeSchema]);
+  const mongoOutput = useMemo(() => generateMongo(tree), [tree]);
+  const jsonOutput = useMemo(() => generateJSONFilter(tree), [tree]);
+
   const isEmpty = !sqlOutput;
   const errorCount = validationErrors.length;
 
@@ -35,9 +38,9 @@ export default function QueryPreview() {
     let text = "";
     if (activeTab === "sql") text = sqlOutput;
     if (activeTab === "mongo")
-      text = JSON.stringify(generateMongo(tree), null, 2);
+      text = JSON.stringify(mongoOutput, null, 2);
     if (activeTab === "json")
-      text = JSON.stringify(generateJSONFilter(tree), null, 2);
+      text = JSON.stringify(jsonOutput, null, 2);
 
     if (!text) return;
 
@@ -48,7 +51,7 @@ export default function QueryPreview() {
     timeoutRef.current = setTimeout(() => {
       setCopied(false);
     }, 1500);
-  }, [activeTab, tree, sqlOutput]);
+  }, [activeTab, sqlOutput, mongoOutput, jsonOutput]);
 
   // Handle keyboard shortcut trigger
   useEffect(() => {
