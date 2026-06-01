@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, DM_Sans, JetBrains_Mono } from "next/font/google";
 import Providers from "./providers";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import QueryPreview from "@/components/preview/QueryPreview";
 import "./globals.css";
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -78,10 +79,8 @@ export default function RootLayout({
                 </section>
                 {/* Preview + Results zone */}
                 <section className="h-[340px] flex divide-x divide-forge-rim">
-                  <div className="flex-1 p-4 overflow-auto">
-                    <div className="text-forge-ash text-sm">
-                      Query Preview — coming soon
-                    </div>
+                  <div className="flex-1 overflow-auto">
+                    <QueryPreview />
                   </div>
                   <div className="flex-1 p-4 overflow-auto">
                     <div className="text-forge-ash text-sm">
