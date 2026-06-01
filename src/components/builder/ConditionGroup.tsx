@@ -115,9 +115,14 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
           onClick={handleToggleCollapse}
           aria-label={isCollapsed ? "Expand group" : "Collapse group"}
           data-testid="collapse-toggle"
-          className="text-forge-ash hover:text-forge-silver transition-colors text-sm w-4 shrink-0"
+          className="text-forge-ash hover:text-forge-silver transition-colors text-sm w-4 shrink-0 flex items-center justify-center"
         >
-          {isCollapsed ? "▶" : "▼"}
+          <motion.span
+            animate={{ rotate: isCollapsed ? -90 : 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            ▼
+          </motion.span>
         </button>
 
         {/* AND / OR toggle */}
@@ -190,7 +195,12 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
       )}
 
       {/* Children */}
-      {!isCollapsed && (
+      <motion.div
+        initial={false}
+        animate={{ height: isCollapsed ? 0 : "auto", opacity: isCollapsed ? 0 : 1 }}
+        transition={{ duration: 0.2, ease: "easeInOut" }}
+        style={{ overflow: "hidden" }}
+      >
         <div className="p-3 space-y-2" data-testid="group-children">
           <DndContext
             collisionDetection={closestCenter}
@@ -211,11 +221,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
                     layout
                   >
                     {child.type === "rule" ? (
-                      <RuleRow
-                        ruleId={child.id}
-                        groupId={groupId}
-                        isDraggable
-                      />
+                      <RuleRow ruleId={child.id} groupId={groupId} isDraggable />
                     ) : (
                       <ConditionGroup
                         groupId={child.id}
@@ -229,7 +235,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
             </SortableContext>
           </DndContext>
         </div>
-      )}
+      </motion.div>
     </div>
   );
 }

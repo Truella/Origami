@@ -36,6 +36,7 @@ interface UIStore {
   triggerExecute: () => void;
   triggerCopy: () => void;
   triggerSavePreset: () => void;
+  lastExecutedAt: number;
 }
 
 const HISTORY_KEY = "forge-history";
@@ -69,6 +70,7 @@ export const useUIStore = create<UIStore>()((set, get) => ({
   executeTrigger: 0,
   copyTrigger: 0,
   savePresetTrigger: 0,
+  lastExecutedAt: 0,
 
   addToHistory: (entry) => {
     const newEntry: HistoryEntry = {
@@ -135,7 +137,10 @@ export const useUIStore = create<UIStore>()((set, get) => ({
     });
   },
 
-  triggerExecute: () => set((s) => ({ executeTrigger: s.executeTrigger + 1 })),
+  triggerExecute: () => set((s) => ({
+    executeTrigger: s.executeTrigger + 1,
+    lastExecutedAt: Date.now()
+  })),
   triggerCopy: () => set((s) => ({ copyTrigger: s.copyTrigger + 1 })),
   triggerSavePreset: () => set((s) => ({ savePresetTrigger: s.savePresetTrigger + 1 })),
 }));

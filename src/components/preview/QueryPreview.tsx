@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useCallback, useEffect } from "react";
+import { motion } from "framer-motion";
 import { useQueryStore } from "@/store/queryStore";
 import { useSchemaStore } from "@/store/schemaStore";
 import { useUIStore } from "@/store/uiStore";
@@ -24,6 +25,7 @@ export default function QueryPreview() {
   const validationErrors = useQueryStore((s) => s.validationErrors);
   const activeSchema = useSchemaStore((s) => s.activeSchema);
   const copyTrigger = useUIStore((s) => s.copyTrigger);
+  const lastExecutedAt = useUIStore((s) => s.lastExecutedAt);
 
   const sqlOutput = generateSQL(tree, activeSchema);
   const isEmpty = !sqlOutput;
@@ -106,7 +108,18 @@ export default function QueryPreview() {
       </div>
 
       {/* Content Area */}
-      <div className="flex-1 p-4 overflow-auto font-mono text-sm relative">
+      <motion.div
+        key={lastExecutedAt}
+        animate={{
+          boxShadow: [
+            "0 0 0px #f97316",
+            "0 0 16px #f97316",
+            "0 0 0px #f97316",
+          ],
+        }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className="flex-1 p-4 overflow-auto font-mono text-sm relative"
+      >
         {isEmpty && (
           <div className="mb-4 text-forge-ash text-xs italic">
             Add conditions to the builder to preview your query
@@ -122,7 +135,7 @@ export default function QueryPreview() {
         {activeTab === "json" && (
           <JsonFormatter tree={tree} />
         )}
-      </div>
+      </motion.div>
     </div>
   );
 }
