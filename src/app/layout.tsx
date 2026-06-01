@@ -5,6 +5,7 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 import QueryPreview from "@/components/preview/QueryPreview";
 import ResultsPanel from "@/components/results/ResultsPanel";
 import HistoryPanel from "@/components/sidebar/HistoryPanel";
+import PresetsPanel from "@/components/sidebar/PresetsPanel";
 import "./globals.css";
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -63,9 +64,15 @@ export default function RootLayout({
                     <HistoryPanel />
                   </div>
                 </details>
-                <div className="text-forge-ash text-sm">
-                  Presets — coming soon
-                </div>
+                <details open className="group">
+                  <summary className="list-none cursor-pointer flex items-center justify-between text-forge-silver text-xs font-mono uppercase tracking-widest hover:text-forge-ember transition-colors">
+                    Presets
+                    <span className="text-forge-ash group-open:rotate-180 transition-transform">▼</span>
+                  </summary>
+                  <div className="mt-4">
+                    <PresetsPanel />
+                  </div>
+                </details>
               </div>
             </aside>
 
