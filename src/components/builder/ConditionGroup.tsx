@@ -8,6 +8,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { motion, AnimatePresence } from "framer-motion";
 
 import type { GroupNode, QueryNode } from "@/lib/queryEngine/types";
 import { useQueryStore } from "@/store/queryStore";
@@ -199,23 +200,32 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
               items={group.children.map((c) => c.id)}
               strategy={verticalListSortingStrategy}
             >
-              {group.children.map((child) =>
-                child.type === "rule" ? (
-                  <RuleRow
+              <AnimatePresence initial={false}>
+                {group.children.map((child) => (
+                  <motion.div
                     key={child.id}
-                    ruleId={child.id}
-                    groupId={groupId}
-                    isDraggable
-                  />
-                ) : (
-                  <ConditionGroup
-                    key={child.id}
-                    groupId={child.id}
-                    depth={depth + 1}
-                    isDraggable
-                  />
-                ),
-              )}
+                    initial={{ opacity: 0, x: -16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, height: 0, marginTop: 0, marginBottom: 0 }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
+                    layout
+                  >
+                    {child.type === "rule" ? (
+                      <RuleRow
+                        ruleId={child.id}
+                        groupId={groupId}
+                        isDraggable
+                      />
+                    ) : (
+                      <ConditionGroup
+                        groupId={child.id}
+                        depth={depth + 1}
+                        isDraggable
+                      />
+                    )}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </SortableContext>
           </DndContext>
         </div>
