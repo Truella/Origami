@@ -1,0 +1,104 @@
+import { create } from 'zustand'
+import { immer } from 'zustand/middleware/immer'
+
+import type { LogicOperator, QueryTree, RuleNode, SchemaDefinition, ValidationError } from '@/lib/queryEngine/types'
+import { validateTree } from '@/lib/queryEngine/validator'
+import {
+  addGroup as helperAddGroup,
+  addRule as helperAddRule,
+  createEmptyTree,
+  moveNode as helperMoveNode,
+  removeNode as helperRemoveNode,
+  updateRule as helperUpdateRule,
+} from '@/lib/utils/nodeHelpers'
+import { produce } from 'immer'
+
+// setLogic is not in nodeHelpers — implement it here with produce
+function setGroupLogic(tree: QueryTree, groupId: string, logic: LogicOperator): QueryTree {
+  return produce(tree, (draft) => {
+    function visit(node: QueryTree) {
+      if (node.id === groupId) { node.logic = logic; return }
+      for (const child of node.children) {
+        if (child.type === 'group') visit(child)
+      }
+    }
+    visit(draft)
+  })
+}
+
+interface QueryStore {
+  tree: QueryTree
+  validationErrors: ValidationError[]
+  isDirty: boolean
+  addRule: (parentGroupId: string) => void
+  addGroup: (parentGroupId: string) => void
+  removeNode: (nodeId: string) => void
+  updateRule: (ruleId: string, patch: Partial<Omit<RuleNode, 'id' | 'type'>>) => void
+  moveNode: (nodeId: string, targetGroupId: string, targetIndex: number) => void
+  setLogic: (groupId: string, logic: LogicOperator) => void
+  resetTree: () => void
+  setTree: (tree: QueryTree) => void
+  revalidate: (schema: SchemaDefinition) => void
+}
+
+export const useQueryStore = create<QueryStore>()(
+  immer((set) => ({
+    tree: createEmptyTree(),
+    validationErrors: [],
+    isDirty: false,
+
+    addRule: (parentGroupId) =>
+      set((state) => {
+        state.tree = helperAddRule(state.tree, parentGroupId)
+        state.isDirty = true
+      }),
+
+    addGroup: (parentGroupId) =>
+      set((state) => {
+        state.tree = helperAddGroup(state.tree, parentGroupId)
+        state.isDirty = true
+      }),
+
+    removeNode: (nodeId) =>
+      set((state) => {
+        state.tree = helperRemoveNode(state.tree, nodeId)
+        state.isDirty = true
+      }),
+
+    updateRule: (ruleId, patch) =>
+      set((state) => {
+        state.tree = helperUpdateRule(state.tree, ruleId, patch)
+        state.isDirty = true
+      }),
+
+    moveNode: (nodeId, targetGroupId, targetIndex) =>
+      set((state) => {
+        state.tree = helperMoveNode(state.tree, nodeId, targetGroupId, targetIndex)
+        state.isDirty = true
+      }),
+
+    setLogic: (groupId, logic) =>
+      set((state) => {
+        state.tree = setGroupLogic(state.tree, groupId, logic)
+        state.isDirty = true
+      }),
+
+    resetTree: () =>
+      set((state) => {
+        state.tree = createEmptyTree()
+        state.validationErrors = []
+        state.isDirty = false
+      }),
+
+    setTree: (tree) =>
+      set((state) => {
+        state.tree = tree
+        state.isDirty = true
+      }),
+
+    revalidate: (schema) =>
+      set((state) => {
+        state.validationErrors = validateTree(state.tree, schema)
+      }),
+  })),
+)

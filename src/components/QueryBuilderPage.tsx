@@ -1,3 +1,5 @@
+import QueryBuilder from "./builder/QueryBuilder";
+
 export default function QueryBuilderPage() {
-  return null;
+  return <QueryBuilder />;
 }

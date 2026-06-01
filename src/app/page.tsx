@@ -1,5 +1,5 @@
-import QueryBuilderPage from "@/components/QueryBuilderPage";
+import QueryBuilder from "@/components/builder/QueryBuilder";
 
 export default function Home() {
-  return <QueryBuilderPage />;
+  return <QueryBuilder />;
 }
