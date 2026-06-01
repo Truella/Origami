@@ -38,8 +38,6 @@ function tokenizeSQL(sql: string): Token[] {
   const regex = /('(?:''|[^'])*'|\(|\)|,|!=|>=|<=|=|>|<|\s+)/g;
   const parts = sql.split(regex).filter((p) => p !== "");
 
-  let lastWasKeyword = false;
-
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i];
     const trimmed = part.trim();
@@ -51,19 +49,14 @@ function tokenizeSQL(sql: string): Token[] {
 
     if (trimmed.startsWith("'")) {
       tokens.push({ type: "string", value: part });
-      lastWasKeyword = false;
     } else if (KEYWORDS.includes(trimmed.toUpperCase())) {
       tokens.push({ type: "keyword", value: part });
-      lastWasKeyword = true;
     } else if (OPERATORS.includes(trimmed)) {
       tokens.push({ type: "operator", value: part });
-      lastWasKeyword = false;
     } else if (/^\d+$/.test(trimmed)) {
       tokens.push({ type: "number", value: part });
-      lastWasKeyword = false;
     } else if (["(", ")", ",", "*"].includes(trimmed)) {
       tokens.push({ type: "text", value: part });
-      lastWasKeyword = false;
     } else {
       // If it follows WHERE, AND, or OR, it's likely a field name
       // Simple heuristic for "identifiers before operators" as per prompt
@@ -80,7 +73,6 @@ function tokenizeSQL(sql: string): Token[] {
       } else {
         tokens.push({ type: "text", value: part });
       }
-      lastWasKeyword = false;
     }
   }
 

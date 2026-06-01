@@ -44,7 +44,7 @@ export default function QueryPreview() {
     timeoutRef.current = setTimeout(() => {
       setCopied(false);
     }, 1500);
-  }, [activeTab, tree, activeSchema, sqlOutput]);
+  }, [activeTab, tree, sqlOutput]);
 
   useEffect(() => {
     return () => {

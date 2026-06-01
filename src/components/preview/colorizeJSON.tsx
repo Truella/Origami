@@ -4,14 +4,6 @@ export function colorizeJSON(json: string): ReactNode {
   // Regex to match keys, strings, numbers, booleans/null, and punctuation
   const regex = /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?|[{}[\]:,])/g;
 
-  const parts = json.split(regex).filter((p, i) => {
-    // Filter out undefined matches from the capturing groups
-    return p !== undefined;
-  });
-
-  // Re-split and map to keep the original structure including capturing group matches correctly
-  // Actually, split with capturing groups returns the matches in the array.
-  // We need to be careful with the mapping.
   
   const tokens: ReactNode[] = [];
   let lastIndex = 0;
