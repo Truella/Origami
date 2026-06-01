@@ -14,6 +14,7 @@ export default function ResultsPanel() {
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<Row[] | null>(null);
   const [hasExecuted, setHasExecuted] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const tree = useQueryStore((s) => s.tree);
   const validationErrors = useQueryStore((s) => s.validationErrors);
@@ -35,7 +36,15 @@ export default function ResultsPanel() {
     setResults(output);
     setIsLoading(false);
     setHasExecuted(true);
+    setCurrentPage(1);
   }, [isTreeValid, tree, activeSchema]);
+
+  const pagedRows = useMemo(() => {
+    if (!results) return [];
+    return results.slice((currentPage - 1) * 10, currentPage * 10);
+  }, [results, currentPage]);
+
+  const totalPages = results ? Math.ceil(results.length / 10) : 0;
 
   return (
     <div className="h-full flex flex-col">
@@ -69,7 +78,7 @@ export default function ResultsPanel() {
       </div>
 
       {/* Content Area */}
-      <div className="flex-1 overflow-auto p-4">
+      <div className="flex-1 overflow-auto p-4 flex flex-col">
         {isLoading ? (
           <div className="h-full flex flex-col items-center justify-center gap-3">
             <div className="w-8 h-8 border-4 border-forge-ember/20 border-t-forge-ember rounded-full animate-spin" />
@@ -78,7 +87,33 @@ export default function ResultsPanel() {
         ) : !hasExecuted ? (
           <EmptyState variant="idle" />
         ) : results && results.length > 0 ? (
-          <ResultsTable rows={results} schemaKey={activeSchema} />
+          <>
+            <div className="flex-1">
+              <ResultsTable rows={pagedRows} schemaKey={activeSchema} />
+            </div>
+
+            {results.length > 10 && (
+              <div className="mt-4 pt-4 border-t border-forge-rim flex items-center justify-center gap-6">
+                <button
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                  className="text-forge-silver hover:text-forge-ember disabled:text-forge-ash disabled:cursor-not-allowed transition-colors text-sm font-mono"
+                >
+                  ← Prev
+                </button>
+                <span className="font-mono text-forge-ash text-sm">
+                  Page {currentPage} of {totalPages}
+                </span>
+                <button
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                  className="text-forge-silver hover:text-forge-ember disabled:text-forge-ash disabled:cursor-not-allowed transition-colors text-sm font-mono"
+                >
+                  Next →
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <EmptyState variant="no-results" />
         )}
