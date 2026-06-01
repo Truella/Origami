@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, DM_Sans, JetBrains_Mono } from "next/font/google";
 import Providers from "./providers";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import QueryPreview from "@/components/preview/QueryPreview";
+import ResultsPanel from "@/components/results/ResultsPanel";
 import "./globals.css";
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -82,10 +83,8 @@ export default function RootLayout({
                   <div className="flex-1 overflow-auto">
                     <QueryPreview />
                   </div>
-                  <div className="flex-1 p-4 overflow-auto">
-                    <div className="text-forge-ash text-sm">
-                      Results — coming soon
-                    </div>
+                  <div className="flex-1 overflow-auto">
+                    <ResultsPanel />
                   </div>
                 </section>
               </div>
