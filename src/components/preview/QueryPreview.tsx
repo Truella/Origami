@@ -20,11 +20,16 @@ export default function QueryPreview() {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const tree = useQueryStore((s) => s.tree);
+  const validationErrors = useQueryStore((s) => s.validationErrors);
   const activeSchema = useSchemaStore((s) => s.activeSchema);
+
+  const sqlOutput = generateSQL(tree, activeSchema);
+  const isEmpty = !sqlOutput;
+  const errorCount = validationErrors.length;
 
   const handleCopy = useCallback(() => {
     let text = "";
-    if (activeTab === "sql") text = generateSQL(tree, activeSchema);
+    if (activeTab === "sql") text = sqlOutput;
     if (activeTab === "mongo")
       text = JSON.stringify(generateMongo(tree), null, 2);
     if (activeTab === "json")
@@ -39,7 +44,7 @@ export default function QueryPreview() {
     timeoutRef.current = setTimeout(() => {
       setCopied(false);
     }, 1500);
-  }, [activeTab, tree, activeSchema]);
+  }, [activeTab, tree, activeSchema, sqlOutput]);
 
   useEffect(() => {
     return () => {
@@ -73,17 +78,31 @@ export default function QueryPreview() {
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="text-forge-ash hover:text-forge-ember text-xs font-mono transition-colors"
-        >
-          {copied ? "Copied!" : "Copy"}
-        </button>
+        <div className="flex items-center gap-4">
+          {errorCount > 0 && (
+            <span className="text-forge-danger text-xs font-mono animate-pulse">
+              ⚠ {errorCount} {errorCount === 1 ? "error" : "errors"}
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="text-forge-ash hover:text-forge-ember text-xs font-mono transition-colors"
+          >
+            {copied ? "Copied!" : "Copy"}
+          </button>
+        </div>
       </div>
 
       {/* Content Area */}
-      <div className="flex-1 p-4 overflow-auto font-mono text-sm">
+      <div className="flex-1 p-4 overflow-auto font-mono text-sm relative">
+        {isEmpty && (
+          <div className="mb-4 text-forge-ash text-xs italic">
+            Add conditions to the builder to preview your query
+          </div>
+        )}
+
         {activeTab === "sql" && (
           <SqlFormatter tree={tree} schemaKey={activeSchema} />
         )}
