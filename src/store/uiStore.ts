@@ -24,12 +24,18 @@ export interface Preset {
 interface UIStore {
   history: HistoryEntry[];
   presets: Preset[];
+  executeTrigger: number;
+  copyTrigger: number;
+  savePresetTrigger: number;
   addToHistory: (entry: Omit<HistoryEntry, "id" | "timestamp">) => void;
   loadFromHistory: (entryId: string) => void;
   clearHistory: () => void;
   savePreset: (name: string) => void;
   loadPreset: (presetId: string) => void;
   deletePreset: (presetId: string) => void;
+  triggerExecute: () => void;
+  triggerCopy: () => void;
+  triggerSavePreset: () => void;
 }
 
 const HISTORY_KEY = "forge-history";
@@ -60,6 +66,9 @@ function saveToStorage<T>(key: string, data: T[]) {
 export const useUIStore = create<UIStore>()((set, get) => ({
   history: loadFromStorage<HistoryEntry>(HISTORY_KEY),
   presets: loadFromStorage<Preset>(PRESETS_KEY),
+  executeTrigger: 0,
+  copyTrigger: 0,
+  savePresetTrigger: 0,
 
   addToHistory: (entry) => {
     const newEntry: HistoryEntry = {
@@ -125,4 +134,8 @@ export const useUIStore = create<UIStore>()((set, get) => ({
       return { presets: newPresets };
     });
   },
+
+  triggerExecute: () => set((s) => ({ executeTrigger: s.executeTrigger + 1 })),
+  triggerCopy: () => set((s) => ({ copyTrigger: s.copyTrigger + 1 })),
+  triggerSavePreset: () => set((s) => ({ savePresetTrigger: s.savePresetTrigger + 1 })),
 }));

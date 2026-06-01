@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { useQueryStore } from "@/store/queryStore";
 import { useSchemaStore } from "@/store/schemaStore";
 import { useUIStore } from "@/store/uiStore";
@@ -23,7 +23,7 @@ export default function ResultsPanel() {
   const tree = useQueryStore((s) => s.tree);
   const validationErrors = useQueryStore((s) => s.validationErrors);
   const activeSchema = useSchemaStore((s) => s.activeSchema);
-  const addToHistory = useUIStore((s) => s.addToHistory);
+  const { addToHistory, executeTrigger } = useUIStore();
 
   const sqlOutput = useMemo(() => generateSQL(tree, activeSchema), [tree, activeSchema]);
   const isTreeValid = validationErrors.length === 0 && !!sqlOutput;
@@ -52,6 +52,13 @@ export default function ResultsPanel() {
       schemaKey: activeSchema,
     });
   }, [isTreeValid, tree, activeSchema, addToHistory]);
+
+  // Handle keyboard shortcut trigger
+  useEffect(() => {
+    if (executeTrigger > 0 && isTreeValid && !isLoading) {
+      handleExecute();
+    }
+  }, [executeTrigger]);
 
   const handleSortChange = useCallback(
     (column: string | null, direction: "asc" | "desc" | null) => {

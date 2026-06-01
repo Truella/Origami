@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useUIStore } from "@/store/uiStore";
 
 function formatDate(isoString: string): string {
@@ -21,7 +21,7 @@ const BADGE_COLORS: Record<string, string> = {
 };
 
 export default function PresetsPanel() {
-  const { presets, savePreset, loadPreset, deletePreset } = useUIStore();
+  const { presets, savePreset, loadPreset, deletePreset, savePresetTrigger } = useUIStore();
   const [isSaving, setIsSaving] = useState(false);
   const [presetName, setPresetName] = useState("");
 
@@ -32,6 +32,13 @@ export default function PresetsPanel() {
       setIsSaving(false);
     }
   };
+
+  // Handle keyboard shortcut trigger
+  useEffect(() => {
+    if (savePresetTrigger > 0) {
+      setIsSaving(true);
+    }
+  }, [savePresetTrigger]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -44,7 +51,7 @@ export default function PresetsPanel() {
           + Save Current Query
         </button>
       ) : (
-        <div className="space-y-2 p-2 bg-forge-steel border border-forge-ember rounded-md">
+        <div className="space-y-2 p-2 bg-forge-steel border border-forge-ember rounded-md animate-in slide-in-from-top-1 duration-200">
           <input
             type="text"
             value={presetName}
