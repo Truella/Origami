@@ -99,7 +99,7 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
 
   // Disabled when no field selected yet
   if (!fieldType) {
-    return <input type="text" disabled className={disabledInputClass} placeholder="Select a field first" />
+    return <input type="text" value="" readOnly disabled className={disabledInputClass} placeholder="Select a field first" />
   }
 
   // Type-aware inputs

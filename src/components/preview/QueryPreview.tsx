@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useQueryStore } from "@/store/queryStore";
 import { useSchemaStore } from "@/store/schemaStore";
+import SqlFormatter from "./SqlFormatter";
 
 type Tab = "sql" | "mongo" | "json";
 
@@ -39,7 +40,7 @@ export default function QueryPreview() {
       {/* Content Area */}
       <div className="flex-1 p-4 overflow-auto font-mono text-sm">
         {activeTab === "sql" && (
-          <div className="text-forge-ash italic">SQL output — coming in 05-B</div>
+          <SqlFormatter tree={tree} schemaKey={activeSchema} />
         )}
         {activeTab === "mongo" && (
           <div className="text-forge-ash italic">MongoDB output — coming in 05-C</div>
