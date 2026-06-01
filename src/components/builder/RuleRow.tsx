@@ -1,6 +1,8 @@
 'use client'
 
 import React from 'react'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 
 import type { RuleNode } from '@/lib/queryEngine/types'
 import { SCHEMAS } from '@/lib/schemas'
@@ -14,6 +16,7 @@ import ValueInput from './ValueInput'
 interface RuleRowProps {
   ruleId: string
   groupId: string
+  isDraggable?: boolean
 }
 
 function findRule(tree: import('@/lib/queryEngine/types').QueryTree, id: string): RuleNode | null {
@@ -27,11 +30,28 @@ function findRule(tree: import('@/lib/queryEngine/types').QueryTree, id: string)
   return null
 }
 
-function RuleRow({ ruleId }: RuleRowProps) {
+function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
   const rule = useQueryStore((s) => findRule(s.tree, ruleId))
   const validationErrors = useQueryStore((s) => s.validationErrors)
   const { updateRule, removeNode } = useQueryStore.getState()
   const activeSchema = useSchemaStore((s) => s.activeSchema)
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: ruleId, disabled: !isDraggable })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    position: (isDragging ? 'relative' : undefined) as any,
+    zIndex: isDragging ? 10 : 1,
+  }
 
   if (!rule) return null
 
@@ -53,10 +73,14 @@ function RuleRow({ ruleId }: RuleRowProps) {
   }
 
   return (
-    <div className="group flex flex-col gap-1">
+    <div ref={setNodeRef} style={style} className="group flex flex-col gap-1">
       <div className="flex items-center gap-2">
-        {/* Drag handle — wired to DnD in PR-07 */}
-        <span className="text-forge-ash opacity-0 group-hover:opacity-100 transition-opacity cursor-grab select-none text-base">
+        {/* Drag handle */}
+        <span
+          {...attributes}
+          {...listeners}
+          className="text-forge-ash opacity-0 group-hover:opacity-100 transition-opacity cursor-grab select-none text-base active:cursor-grabbing"
+        >
           ⠿
         </span>
 
