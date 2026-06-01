@@ -73,7 +73,7 @@ function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
   }
 
   return (
-    <div ref={setNodeRef} style={style} className="group flex flex-col gap-1">
+    <div ref={setNodeRef} style={style} data-testid="rule-row" className="group flex flex-col gap-1">
       <div className="flex items-center gap-2">
         {/* Drag handle */}
         <span
@@ -110,6 +110,7 @@ function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
           type="button"
           onClick={() => removeNode(ruleId)}
           aria-label="Remove rule"
+          data-testid="remove-rule"
           className="opacity-0 group-hover:opacity-100 transition-opacity text-forge-ash hover:text-forge-danger text-lg leading-none shrink-0"
         >
           ×
