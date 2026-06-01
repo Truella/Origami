@@ -56,9 +56,10 @@ export default function ResultsPanel() {
   // Handle keyboard shortcut trigger
   useEffect(() => {
     if (executeTrigger > 0 && isTreeValid && !isLoading) {
-      handleExecute();
+      const timer = setTimeout(() => handleExecute(), 0);
+      return () => clearTimeout(timer);
     }
-  }, [executeTrigger]);
+  }, [executeTrigger, isTreeValid, isLoading, handleExecute]);
 
   const handleSortChange = useCallback(
     (column: string | null, direction: "asc" | "desc" | null) => {

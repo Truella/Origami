@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useUIStore, HistoryEntry } from "@/store/uiStore";
+import { useUIStore } from "@/store/uiStore";
 
 function formatDate(isoString: string): string {
   const date = new Date(isoString);

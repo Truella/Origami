@@ -51,7 +51,8 @@ export default function QueryPreview() {
   // Handle keyboard shortcut trigger
   useEffect(() => {
     if (copyTrigger > 0) {
-      handleCopy();
+      const timer = setTimeout(() => handleCopy(), 0);
+      return () => clearTimeout(timer);
     }
   }, [copyTrigger, handleCopy]);
 

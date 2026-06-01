@@ -49,7 +49,7 @@ function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : 1,
-    position: (isDragging ? 'relative' : undefined) as any,
+    position: (isDragging ? "relative" : undefined) as React.CSSProperties["position"],
     zIndex: isDragging ? 10 : 1,
   }
 

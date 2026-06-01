@@ -36,7 +36,8 @@ export default function PresetsPanel() {
   // Handle keyboard shortcut trigger
   useEffect(() => {
     if (savePresetTrigger > 0) {
-      setIsSaving(true);
+      const timer = setTimeout(() => setIsSaving(true), 0);
+      return () => clearTimeout(timer);
     }
   }, [savePresetTrigger]);
 
