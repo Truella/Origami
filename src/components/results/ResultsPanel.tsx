@@ -9,12 +9,15 @@ import { generateSQL } from "@/lib/queryEngine/generator";
 import type { Row } from "@/lib/queryEngine/types";
 import ResultsTable from "./ResultsTable";
 import EmptyState from "./EmptyState";
+import { SCHEMAS } from "@/lib/schemas";
 
 export default function ResultsPanel() {
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<Row[] | null>(null);
   const [hasExecuted, setHasExecuted] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortColumn, setSortColumn] = useState<string | null>(null);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(null);
 
   const tree = useQueryStore((s) => s.tree);
   const validationErrors = useQueryStore((s) => s.validationErrors);
@@ -37,14 +40,54 @@ export default function ResultsPanel() {
     setIsLoading(false);
     setHasExecuted(true);
     setCurrentPage(1);
+    setSortColumn(null);
+    setSortDirection(null);
   }, [isTreeValid, tree, activeSchema]);
 
-  const pagedRows = useMemo(() => {
-    if (!results) return [];
-    return results.slice((currentPage - 1) * 10, currentPage * 10);
-  }, [results, currentPage]);
+  const handleSortChange = useCallback(
+    (column: string | null, direction: "asc" | "desc" | null) => {
+      setSortColumn(column);
+      setSortDirection(direction);
+      setCurrentPage(1);
+    },
+    [],
+  );
 
-  const totalPages = results ? Math.ceil(results.length / 10) : 0;
+  const sortedResults = useMemo(() => {
+    if (!results) return [];
+    if (!sortColumn || !sortDirection) return results;
+
+    const schema = SCHEMAS[activeSchema];
+    const fieldType = schema[sortColumn].type;
+
+    return [...results].sort((a, b) => {
+      const valA = a[sortColumn];
+      const valB = b[sortColumn];
+
+      if (valA === valB) return 0;
+      if (valA === null || valA === undefined) return 1;
+      if (valB === null || valB === undefined) return -1;
+
+      let comparison = 0;
+
+      if (fieldType === "number") {
+        comparison = Number(valA) - Number(valB);
+      } else if (fieldType === "boolean") {
+        comparison = valA === valB ? 0 : valA ? 1 : -1;
+      } else {
+        // string or date
+        comparison = String(valA).localeCompare(String(valB));
+      }
+
+      return sortDirection === "asc" ? comparison : -comparison;
+    });
+  }, [results, sortColumn, sortDirection, activeSchema]);
+
+  const pagedRows = useMemo(() => {
+    return sortedResults.slice((currentPage - 1) * 10, currentPage * 10);
+  }, [sortedResults, currentPage]);
+
+  const totalPages = Math.ceil(sortedResults.length / 10);
 
   return (
     <div className="h-full flex flex-col">
@@ -89,7 +132,13 @@ export default function ResultsPanel() {
         ) : results && results.length > 0 ? (
           <>
             <div className="flex-1">
-              <ResultsTable rows={pagedRows} schemaKey={activeSchema} />
+              <ResultsTable
+                rows={pagedRows}
+                schemaKey={activeSchema}
+                sortColumn={sortColumn}
+                sortDirection={sortDirection}
+                onSortChange={handleSortChange}
+              />
             </div>
 
             {results.length > 10 && (
