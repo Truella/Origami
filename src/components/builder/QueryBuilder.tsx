@@ -103,7 +103,7 @@ export default function QueryBuilder() {
                 key={key}
                 data-testid={`schema-tab-${key}`}
                 onClick={() => handleSchemaChange(key)}
-                className={`text-xs font-medium px-3 py-1.5 rounded-md transition-colors ${
+                className={`text-xs font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
                   activeSchema === key
                     ? 'bg-accent text-accent-foreground'
                     : 'text-text-secondary hover:text-text-primary'
@@ -123,7 +123,7 @@ export default function QueryBuilder() {
           <button
             type="button"
             onClick={handleExport}
-            className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors"
+            className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors cursor-pointer"
           >
             Export JSON
           </button>
@@ -131,7 +131,7 @@ export default function QueryBuilder() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors"
+            className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors cursor-pointer"
           >
             Import JSON
           </button>
@@ -146,7 +146,7 @@ export default function QueryBuilder() {
           <button
             type="button"
             onClick={handleReset}
-            className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors"
+            className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors cursor-pointer"
           >
             Reset Query
           </button>

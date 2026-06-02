@@ -35,17 +35,21 @@ export default function ResultsPanel() {
   
   const lastProcessedTrigger = useRef(0);
 
-  // Reset pagination/sort when results are cleared
+  const sqlOutput = useMemo(() => generateSQL(tree, activeSchema), [tree, activeSchema]);
+  const isTreeValid = validationErrors.length === 0 && !!sqlOutput;
+
+  // Use a ref to track the last schema/result state to reset pagination when results change
+  const lastResultRef = useRef(executionResult);
+  
   useEffect(() => {
-    if (!executionResult) {
+    if (lastResultRef.current !== executionResult) {
       setCurrentPage(1);
       setSortColumn(null);
       setSortDirection(null);
+      lastResultRef.current = executionResult;
     }
   }, [executionResult]);
-  
-  const sqlOutput = useMemo(() => generateSQL(tree, activeSchema), [tree, activeSchema]);
-  const isTreeValid = validationErrors.length === 0 && !!sqlOutput;
+
 
   const handleExecute = useCallback(async () => {
     if (!isTreeValid) return;

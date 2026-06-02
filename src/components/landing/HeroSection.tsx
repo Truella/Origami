@@ -68,13 +68,13 @@ export default function HeroSection() {
         >
           <Link
             href="/builder"
-            className="bg-accent text-accent-foreground text-sm font-semibold px-6 py-2.5 rounded-md hover:opacity-90 transition-opacity w-full sm:w-auto"
+            className="bg-accent text-accent-foreground text-sm font-semibold px-6 py-2.5 rounded-md hover:opacity-90 transition-opacity w-full sm:w-auto cursor-pointer"
           >
             Start Building
           </Link>
           <Link
             href="#how-it-works"
-            className="text-text-secondary text-sm px-6 py-2.5 rounded-md border border-border hover:border-text-secondary hover:text-text-primary transition-colors w-full sm:w-auto"
+            className="text-text-secondary text-sm px-6 py-2.5 rounded-md border border-border hover:border-text-secondary hover:text-text-primary transition-colors w-full sm:w-auto cursor-pointer"
           >
             See how it works
           </Link>

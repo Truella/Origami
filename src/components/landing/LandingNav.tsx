@@ -19,7 +19,7 @@ export default function LandingNav() {
         <ThemeToggle />
         <Link
           href="/builder"
-          className="bg-accent text-accent-foreground text-xs md:text-sm font-medium px-3 py-1.5 md:px-4 md:py-2 rounded-md hover:opacity-90 transition-opacity"
+          className="bg-accent text-accent-foreground text-xs md:text-sm font-medium px-3 py-1.5 md:px-4 md:py-2 rounded-md hover:opacity-90 transition-opacity cursor-pointer"
         >
           Open Builder
         </Link>

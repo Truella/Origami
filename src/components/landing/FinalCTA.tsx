@@ -24,7 +24,7 @@ export default function FinalCTA() {
         </p>
         <Link
           href="/builder"
-          className="inline-flex items-center justify-center gap-2 bg-accent text-accent-foreground text-sm font-semibold px-8 py-3 rounded-md hover:opacity-90 transition-opacity w-full sm:w-auto"
+          className="inline-flex items-center justify-center gap-2 bg-accent text-accent-foreground text-sm font-semibold px-8 py-3 rounded-md hover:opacity-90 transition-opacity w-full sm:w-auto cursor-pointer"
         >
           <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} />
           Open Origami

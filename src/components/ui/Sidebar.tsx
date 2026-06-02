@@ -48,7 +48,7 @@ function SidebarItem({ icon: Icon, label, collapsed, onClick }: SidebarItemProps
         className={
           collapsed
             ? "flex items-center justify-center w-full py-3 text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors rounded-md cursor-pointer"
-            : "flex items-center gap-3 px-3 py-2.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors text-sm w-full"
+            : "flex items-center gap-3 px-3 py-2.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors text-sm w-full cursor-pointer"
         }
       >
         <HugeiconsIcon icon={Icon} size={collapsed ? 24 : 20} strokeWidth={1.5} />
@@ -121,7 +121,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
           )}
           <button
             onClick={toggleCollapse}
-            className="text-text-tertiary hover:text-text-primary transition-colors p-1 hidden md:block"
+            className="text-text-tertiary hover:text-text-primary transition-colors p-1 hidden md:block cursor-pointer"
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             <HugeiconsIcon
@@ -133,7 +133,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
           {/* Mobile close button */}
           <button
             onClick={onMobileClose}
-            className="text-text-tertiary hover:text-text-primary transition-colors p-1 md:hidden"
+            className="text-text-tertiary hover:text-text-primary transition-colors p-1 md:hidden cursor-pointer"
             aria-label="Close sidebar"
           >
             <HugeiconsIcon
@@ -167,7 +167,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
         <div className="border-t border-border-subtle p-3 shrink-0">
           <button
             onClick={toggleTheme}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors text-sm w-full ${isCollapsed ? 'justify-center px-0' : ''}`}
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors text-sm w-full ${isCollapsed ? 'justify-center px-0' : ''} cursor-pointer`}
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             <HugeiconsIcon
