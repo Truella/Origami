@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useRef, useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
+import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { HugeiconsIcon } from '@hugeicons/react'
 import type { IconSvgElement } from '@hugeicons/react'
@@ -12,54 +13,39 @@ import {
   Moon01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
+  CodeIcon,
 } from '@hugeicons/core-free-icons'
 import Link from 'next/link'
+
+const navItems = [
+  { label: 'Builder',       href: '/builder',          icon: CodeIcon },
+  { label: 'Schema',        href: '/builder/schema',   icon: Database01Icon },
+  { label: 'History',       href: '/builder/history',  icon: Clock01Icon },
+  { label: 'Saved Queries', href: '/builder/presets',  icon: BookmarkIcon },
+]
 
 interface SidebarItemProps {
   icon: IconSvgElement
   label: string
+  href: string
   collapsed: boolean
-  onClick?: () => void
+  isActive: boolean
 }
 
-function SidebarItem({ icon: Icon, label, collapsed, onClick }: SidebarItemProps) {
-  const [showTooltip, setShowTooltip] = useState(false)
-  const timeoutRef = useRef<NodeJS.Timeout>(undefined)
-
-  const handleMouseEnter = () => {
-    if (collapsed) {
-      timeoutRef.current = setTimeout(() => {
-        setShowTooltip(true)
-      }, 500)
-    }
-  }
-
-  const handleMouseLeave = () => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current)
-    setShowTooltip(false)
-  }
-
+function SidebarItem({ icon: Icon, label, href, collapsed, isActive }: SidebarItemProps) {
   return (
-    <div className="relative">
-      <button
-        onClick={onClick}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        className={
-          collapsed
-            ? "flex items-center justify-center w-full py-3 text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors rounded-md cursor-pointer"
-            : "flex items-center gap-3 px-3 py-2.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors text-sm w-full cursor-pointer"
-        }
-      >
-        <HugeiconsIcon icon={Icon} size={collapsed ? 24 : 20} strokeWidth={1.5} />
-        {!collapsed && <span>{label}</span>}
-        {collapsed && showTooltip && (
-          <span className="opacity-100 visible text-text-tertiary absolute left-full ml-2 whitespace-nowrap text-xs px-2 py-1 rounded bg-surface-elevated border border-border z-[60]">
-            {label}
-          </span>
-        )}
-      </button>
-    </div>
+    <Link
+      href={href}
+      title={collapsed ? label : undefined}
+      className={`flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm w-full transition-all duration-300 ease-in border-r-2 cursor-pointer ${
+        isActive
+          ? "text-text-primary bg-surface-elevated border-accent"
+          : "text-text-secondary hover:text-text-primary hover:bg-surface-elevated border-transparent"
+      } ${collapsed ? 'justify-center px-0' : ''}`}
+    >
+      <HugeiconsIcon icon={Icon} size={collapsed ? 24 : 20} strokeWidth={1.5} />
+      {!collapsed && <span>{label}</span>}
+    </Link>
   )
 }
 
@@ -80,6 +66,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
   const [isCollapsed, setIsCollapsed] = useState(false)
   const { theme, setTheme } = useTheme()
   const mounted = useIsMounted()
+  const pathname = usePathname()
 
   const isDark = theme === 'dark'
 
@@ -108,8 +95,8 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
         className={`
           fixed md:relative z-50 h-screen shrink-0 bg-surface border-r border-border flex flex-col
           transition-all duration-200 md:translate-x-0
-          ${isCollapsed ? 'w-[60px]' : 'w-[240px]'}
-          ${isMobileOpen ? 'translate-x-0 -translate-x-0' : '-translate-x-full md:translate-x-0'}
+          ${isCollapsed ? 'w-15' : 'w-60'}
+          ${isMobileOpen ? 'translate-x-0 ' : '-translate-x-full md:translate-x-0'}
         `}
       >
         {/* Header: logo + collapse toggle */}
@@ -146,21 +133,14 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
 
         {/* Nav items */}
         <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-          <SidebarItem
-            icon={Database01Icon}
-            label="Schema"
-            collapsed={isCollapsed}
-          />
-          <SidebarItem
-            icon={Clock01Icon}
-            label="History"
-            collapsed={isCollapsed}
-          />
-          <SidebarItem
-            icon={BookmarkIcon}
-            label="Saved Queries"
-            collapsed={isCollapsed}
-          />
+          {navItems.map((item) => (
+            <SidebarItem
+              key={item.href}
+              {...item}
+              collapsed={isCollapsed}
+              isActive={pathname === item.href}
+            />
+          ))}
         </nav>
 
         {/* Bottom: theme toggle */}
