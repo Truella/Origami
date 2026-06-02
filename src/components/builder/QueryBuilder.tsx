@@ -88,7 +88,7 @@ export default function QueryBuilder() {
       // Reset input so the same file can be imported twice
       e.target.value = "";
     },
-    [setTree, setActiveSchema, revalidate, activeSchema],
+    [setTree, setActiveSchema],
   );
 
   return (

@@ -36,6 +36,7 @@ interface UIStore {
   triggerExecute: () => void;
   triggerCopy: () => void;
   triggerSavePreset: () => void;
+  markExecuted: () => void;
   lastExecutedAt: number;
 }
 
@@ -143,4 +144,5 @@ export const useUIStore = create<UIStore>()((set, get) => ({
   })),
   triggerCopy: () => set((s) => ({ copyTrigger: s.copyTrigger + 1 })),
   triggerSavePreset: () => set((s) => ({ savePresetTrigger: s.savePresetTrigger + 1 })),
+  markExecuted: () => set({ lastExecutedAt: Date.now() }),
 }));

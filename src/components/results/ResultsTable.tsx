@@ -29,6 +29,7 @@ export default function ResultsTable({
 
   const isVirtual = rows.length > 100;
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => parentRef.current,
