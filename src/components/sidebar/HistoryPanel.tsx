@@ -42,7 +42,7 @@ export default function HistoryPanel() {
         )}
       </div>
 
-      <div className="max-h-[300px] overflow-y-auto pr-1 space-y-2 custom-scrollbar">
+      <div className="max-h-75 overflow-y-auto pr-1 space-y-2 custom-scrollbar">
         {history.length === 0 ? (
           <p className="text-forge-ash text-xs italic py-4">
             No history yet. Execute a query to see it here.
