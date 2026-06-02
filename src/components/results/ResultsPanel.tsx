@@ -7,7 +7,6 @@ import { useUIStore } from "@/store/uiStore";
 import { executeQuery } from "@/lib/queryEngine/executor";
 import { DATASETS } from "@/lib/mockData";
 import { generateSQL } from "@/lib/queryEngine/generator";
-import type { Row } from "@/lib/queryEngine/types";
 import ResultsTable from "./ResultsTable";
 import EmptyState from "./EmptyState";
 import { SCHEMAS } from "@/lib/schemas";
@@ -152,22 +151,32 @@ export default function ResultsPanel() {
           )}
         </div>
 
-        <button
-          onClick={handleExecute}
-          disabled={!isTreeValid || isExecuting}
-          className={
-            isTreeValid && !isExecuting
-              ? "bg-accent text-accent-foreground text-sm font-medium px-4 py-1.5 rounded-md hover:opacity-90 transition-opacity flex items-center gap-2"
-              : "bg-surface-elevated text-text-tertiary text-sm px-4 py-1.5 rounded-md cursor-not-allowed flex items-center gap-2"
-          }
-        >
+        <div className="flex items-center gap-2">
+          {hasExecuted && (
+            <button
+              onClick={clearResults}
+              className="text-text-tertiary hover:text-text-primary text-xs px-3 py-1.5 rounded-md border border-border hover:border-text-secondary transition-colors"
+            >
+              Clear
+            </button>
+          )}
+          <button
+            onClick={handleExecute}
+            disabled={!isTreeValid || isExecuting}
+            className={
+              isTreeValid && !isExecuting
+                ? "bg-accent text-accent-foreground text-sm font-medium px-4 py-1.5 rounded-md hover:opacity-90 transition-opacity flex items-center gap-2"
+                : "bg-surface-elevated text-text-tertiary text-sm px-4 py-1.5 rounded-md cursor-not-allowed flex items-center gap-2"
+            }
+          >
           {isExecuting ? (
             <div className="w-4 h-4 rounded-full border-2 border-border border-t-text-secondary animate-spin" />
           ) : (
             <HugeiconsIcon icon={PlayIcon} size={14} strokeWidth={2} />
           )}
           {isExecuting ? "Executing..." : "Execute Query"}
-        </button>
+          </button>
+        </div>
       </div>
 
       {/* Content Area */}
