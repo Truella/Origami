@@ -67,8 +67,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
-        <Sidebar isMobileOpen={isMobileOpen} onMobileClose={closeMobileMenu} onOpenShortcuts={handleOpenHelp} />
+    <div className="flex h-screen overflow-hidden max-w-[1600px] mx-auto w-full">
+    <Sidebar isMobileOpen={isMobileOpen} onMobileClose={closeMobileMenu} onOpenShortcuts={handleOpenHelp} />
         <main className="flex-1 flex flex-col overflow-hidden">
           {/* Desktop Header */}
           <header className="hidden md:flex h-12 bg-surface border-b border-border items-center justify-between px-4 shrink-0">
