@@ -49,6 +49,9 @@ interface UIStore {
   setExecutionResult: (result: ExecutionResult | null) => void;
   setIsExecuting: (val: boolean) => void;
   clearResults: () => void;
+  isPanelOpen: boolean;
+  setPanelOpen: (val: boolean) => void;
+  togglePanel: () => void;
   lastExecutedAt: number;
 }
 
@@ -86,6 +89,7 @@ export const useUIStore = create<UIStore>()((set, get) => ({
   lastExecutedAt: 0,
   executionResult: null,
   isExecuting: false,
+  isPanelOpen: true,
 
   addToHistory: (entry) => {
     const newEntry: HistoryEntry = {
@@ -162,4 +166,6 @@ export const useUIStore = create<UIStore>()((set, get) => ({
   setExecutionResult: (result) => set({ executionResult: result }),
   setIsExecuting: (val) => set({ isExecuting: val }),
   clearResults: () => set({ executionResult: null }),
+  setPanelOpen: (val) => set({ isPanelOpen: val }),
+  togglePanel: () => set((s) => ({ isPanelOpen: !s.isPanelOpen })),
 }));
