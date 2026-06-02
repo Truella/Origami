@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useCallback, useRef, useState, useEffect } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { PlusSignIcon } from "@hugeicons/core-free-icons";
 
 import { SCHEMAS } from "@/lib/schemas";
 import { useQueryStore } from "@/store/queryStore";

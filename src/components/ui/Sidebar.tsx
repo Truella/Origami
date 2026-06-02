@@ -1,31 +1,26 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useSyncExternalStore } from 'react'
+import { useTheme } from 'next-themes'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   Database01Icon,
   Clock01Icon,
   BookmarkIcon,
-  LeftToRightListBulletIcon,
   Sun01Icon,
   Moon01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
-  Menu01Icon,
 } from '@hugeicons/core-free-icons'
-import HistoryPanel from '@/components/sidebar/HistoryPanel'
-import PresetsPanel from '@/components/sidebar/PresetsPanel'
-import ThemeToggle from '@/components/ui/ThemeToggle'
 
 interface SidebarItemProps {
-  icon: React.ComponentType<any>
+  icon: React.ComponentType<{ size?: number | string; strokeWidth?: number | string; color?: string }>
   label: string
   collapsed: boolean
   onClick?: () => void
-  tooltip?: string
 }
 
-function SidebarItem({ icon: Icon, label, collapsed, onClick, tooltip }: SidebarItemProps) {
+function SidebarItem({ icon: Icon, label, collapsed, onClick }: SidebarItemProps) {
   const [showTooltip, setShowTooltip] = useState(false)
   const timeoutRef = useRef<NodeJS.Timeout>()
 
@@ -52,8 +47,8 @@ function SidebarItem({ icon: Icon, label, collapsed, onClick, tooltip }: Sidebar
       >
         <HugeiconsIcon icon={Icon} size={20} strokeWidth={1.5} />
         {!collapsed && <span>{label}</span>}
-        {collapsed && (
-          <span className="group-hover:opacity-100 opacity-0 invisible group-hover:visible text-text-tertiary absolute left-full ml-2 whitespace-nowrap text-xs px-2 py-1 rounded bg-surface-elevated border border-border">
+        {collapsed && showTooltip && (
+          <span className="opacity-100 visible text-text-tertiary absolute left-full ml-2 whitespace-nowrap text-xs px-2 py-1 rounded bg-surface-elevated border border-border z-[60]">
             {label}
           </span>
         )}
@@ -67,36 +62,30 @@ interface SidebarProps {
   onMobileClose?: () => void
 }
 
+function useIsMounted() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  )
+}
+
 export default function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false)
-  const [isDark, setIsDark] = useState(true)
+  const { theme, setTheme } = useTheme()
+  const mounted = useIsMounted()
 
-  useEffect(() => {
-    // Get initial theme
-    const theme = document.documentElement.getAttribute('data-theme') || 'dark'
-    setIsDark(theme === 'dark')
-
-    // Listen for theme changes
-    const observer = new MutationObserver(() => {
-      const newTheme = document.documentElement.getAttribute('data-theme') || 'dark'
-      setIsDark(newTheme === 'dark')
-    })
-
-    observer.observe(document.documentElement, { attributes: true })
-    return () => observer.disconnect()
-  }, [])
+  const isDark = theme === 'dark'
 
   const toggleTheme = () => {
-    const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark'
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark'
-    document.documentElement.setAttribute('data-theme', newTheme)
-    localStorage.setItem('theme', newTheme)
-    setIsDark(newTheme === 'dark')
+    setTheme(isDark ? 'light' : 'dark')
   }
 
   const toggleCollapse = () => {
     setIsCollapsed(!isCollapsed)
   }
+
+  if (!mounted) return null
 
   return (
     <>
