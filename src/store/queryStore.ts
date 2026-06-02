@@ -1,5 +1,8 @@
 import { create } from 'zustand'
 import { immer } from 'zustand/middleware/immer'
+import { enableMapSet, produce } from 'immer'
+
+enableMapSet()
 
 import type { LogicOperator, QueryTree, RuleNode, SchemaDefinition, ValidationError } from '@/lib/queryEngine/types'
 import { validateTree } from '@/lib/queryEngine/validator'
@@ -11,7 +14,6 @@ import {
   removeNode as helperRemoveNode,
   updateRule as helperUpdateRule,
 } from '@/lib/utils/nodeHelpers'
-import { produce } from 'immer'
 
 // setLogic is not in nodeHelpers — implement it here with produce
 function setGroupLogic(tree: QueryTree, groupId: string, logic: LogicOperator): QueryTree {

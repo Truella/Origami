@@ -112,25 +112,25 @@ function ValueInput({
 		};
 
 		return (
-			<div className="flex flex-col gap-1">
-				<div className="flex items-center gap-2">
+			<div className="flex flex-col gap-1 w-full">
+				<div className="flex items-center gap-1.5 w-full">
 					<input
 						type={fieldType === "date" ? "date" : "number"}
 						value={(value as string) ?? ""}
 						onChange={(e) => onChange(e.target.value, valueTo)}
 						onBlur={handleDateBlur}
 						data-testid="value-input-from"
-						className={inputClass}
+						className="flex-1 min-w-0 bg-surface-elevated border border-border rounded-md px-3 py-1.5 text-sm text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-text-secondary transition-colors"
 						placeholder="From"
 					/>
-					<span className="text-text-tertiary text-sm shrink-0">and</span>
+					<span className="text-xs text-text-tertiary shrink-0">and</span>
 					<input
 						type={fieldType === "date" ? "date" : "number"}
 						value={(valueTo as string) ?? ""}
 						onChange={(e) => onChange(value, e.target.value)}
 						onBlur={handleDateBlur}
 						data-testid="value-input-to"
-						className={inputClass}
+						className="flex-1 min-w-0 bg-surface-elevated border border-border rounded-md px-3 py-1.5 text-sm text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-text-secondary transition-colors"
 						placeholder="To"
 					/>
 				</div>

@@ -82,36 +82,45 @@ function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
 
   return (
     <div ref={setNodeRef} style={style} data-testid="rule-row" className="group flex flex-col gap-1">
-      <div className="flex items-center gap-2">
+      <div className="flex items-start gap-2 p-3 group w-full">
         {/* Drag handle */}
         <span
           {...attributes}
           {...listeners}
-          className="text-text-tertiary opacity-0 group-hover:opacity-100 transition-opacity cursor-grab select-none flex items-center"
+          className="text-text-tertiary opacity-0 group-hover:opacity-100 transition-opacity cursor-grab select-none flex items-center shrink-0 mt-2"
         >
           <HugeiconsIcon icon={DragDropVerticalIcon} size={16} strokeWidth={1.5} />
         </span>
 
-        <FieldSelector
-          value={rule.field}
-          onChange={handleFieldChange}
-          schemaKey={activeSchema}
-        />
+        {/* Field selector — fixed width */}
+        <div className="w-[30%] min-w-0 shrink-0">
+          <FieldSelector
+            value={rule.field}
+            onChange={handleFieldChange}
+            schemaKey={activeSchema}
+          />
+        </div>
 
-        <OperatorSelector
-          value={rule.operator}
-          fieldType={fieldType}
-          onChange={handleOperatorChange}
-        />
+        {/* Operator selector — fixed width */}
+        <div className="w-[25%] min-w-0 shrink-0">
+          <OperatorSelector
+            value={rule.operator}
+            fieldType={fieldType}
+            onChange={handleOperatorChange}
+          />
+        </div>
 
-        <ValueInput
-          fieldType={fieldType}
-          operator={rule.operator}
-          value={rule.value}
-          valueTo={rule.valueTo}
-          fieldSchema={fieldSchema}
-          onChange={handleValueChange}
-        />
+        {/* Value input — takes remaining space */}
+        <div className="flex-1 min-w-0">
+          <ValueInput
+            fieldType={fieldType}
+            operator={rule.operator}
+            value={rule.value}
+            valueTo={rule.valueTo}
+            fieldSchema={fieldSchema}
+            onChange={handleValueChange}
+          />
+        </div>
 
         {/* Delete button */}
         <button
@@ -119,14 +128,14 @@ function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
           onClick={() => removeNode(ruleId)}
           aria-label="Remove rule"
           data-testid="remove-rule"
-          className="opacity-0 group-hover:opacity-100 transition-opacity text-text-tertiary hover:text-danger shrink-0"
+          className="opacity-0 group-hover:opacity-100 transition-opacity text-text-tertiary hover:text-danger shrink-0 mt-1.5"
         >
           <HugeiconsIcon icon={Delete02Icon} size={16} strokeWidth={1.5} />
         </button>
       </div>
 
       {error && (
-        <div className="text-xs text-danger mt-1 flex items-center gap-1 pl-6">
+        <div className="text-xs text-danger mt-1 flex items-center gap-1 pl-10">
           <HugeiconsIcon icon={AlertCircleIcon} size={12} strokeWidth={1.5} />
           {error.message}
         </div>
