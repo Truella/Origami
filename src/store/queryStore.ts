@@ -30,6 +30,7 @@ interface QueryStore {
   tree: QueryTree
   validationErrors: ValidationError[]
   isDirty: boolean
+  isTouched: boolean
   addRule: (parentGroupId: string) => void
   addGroup: (parentGroupId: string) => void
   removeNode: (nodeId: string) => void
@@ -46,41 +47,48 @@ export const useQueryStore = create<QueryStore>()(
     tree: createEmptyTree(),
     validationErrors: [],
     isDirty: false,
+    isTouched: false,
 
     addRule: (parentGroupId) =>
       set((state) => {
         state.tree = helperAddRule(state.tree, parentGroupId)
         state.isDirty = true
+        state.isTouched = true
       }),
 
     addGroup: (parentGroupId) =>
       set((state) => {
         state.tree = helperAddGroup(state.tree, parentGroupId)
         state.isDirty = true
+        state.isTouched = true
       }),
 
     removeNode: (nodeId) =>
       set((state) => {
         state.tree = helperRemoveNode(state.tree, nodeId)
         state.isDirty = true
+        state.isTouched = true
       }),
 
     updateRule: (ruleId, patch) =>
       set((state) => {
         state.tree = helperUpdateRule(state.tree, ruleId, patch)
         state.isDirty = true
+        state.isTouched = true
       }),
 
     moveNode: (nodeId, targetGroupId, targetIndex) =>
       set((state) => {
         state.tree = helperMoveNode(state.tree, nodeId, targetGroupId, targetIndex)
         state.isDirty = true
+        state.isTouched = true
       }),
 
     setLogic: (groupId, logic) =>
       set((state) => {
         state.tree = setGroupLogic(state.tree, groupId, logic)
         state.isDirty = true
+        state.isTouched = true
       }),
 
     resetTree: () =>
@@ -88,12 +96,14 @@ export const useQueryStore = create<QueryStore>()(
         state.tree = createEmptyTree()
         state.validationErrors = []
         state.isDirty = false
+        state.isTouched = false
       }),
 
     setTree: (tree) =>
       set((state) => {
         state.tree = tree
         state.isDirty = true
+        state.isTouched = true
       }),
 
     revalidate: (schema) =>

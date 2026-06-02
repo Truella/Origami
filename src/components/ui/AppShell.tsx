@@ -59,17 +59,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Header */}
       <header className="md:hidden h-12 bg-surface border-b border-border flex items-center px-4 shrink-0">
         <MobileMenuButton onClick={toggleMobileMenu} />
-        <span className="ml-10 text-sm font-semibold text-text-primary tracking-tight">
+        <a href="/" className="ml-10 text-sm font-semibold text-text-primary tracking-tight hover:opacity-80 transition-opacity">
           Origami
-        </span>
+        </a>
       </header>
 
       <div className="flex flex-1 overflow-hidden">
         <Sidebar isMobileOpen={isMobileOpen} onMobileClose={closeMobileMenu} />
         <main className="flex-1 flex flex-col overflow-hidden">
           {/* Desktop Header */}
-          <header className="hidden md:flex h-12 bg-surface border-b border-border flex items-center justify-between px-4 shrink-0">
-            <span className="text-sm font-semibold text-text-primary tracking-tight">Origami</span>
+          <header className="hidden md:flex h-12 bg-surface border-b border-border items-center justify-between px-4 shrink-0">
+            <a href="/" className="text-sm font-semibold text-text-primary tracking-tight hover:opacity-80 transition-opacity">
+              Origami
+            </a>
             <ThemeToggle />
           </header>
           <div className="flex-1 overflow-hidden flex flex-col">

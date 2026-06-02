@@ -43,6 +43,7 @@ function findGroup(node: QueryNode, id: string): GroupNode | null {
 function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
   const group = useQueryStore((s) => findGroup(s.tree, groupId));
   const validationErrors = useQueryStore((s) => s.validationErrors);
+  const isTouched = useQueryStore((s) => s.isTouched);
   const { addRule, addGroup, removeNode, setLogic, moveNode } = useQueryStore();
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -95,7 +96,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
 
   if (!group) return null;
 
-  const error = validationErrors.find((e) => e.nodeId === groupId);
+  const error = isTouched ? validationErrors.find((e) => e.nodeId === groupId) : null;
 
   return (
     <div

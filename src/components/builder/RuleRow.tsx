@@ -35,6 +35,7 @@ function findRule(tree: import('@/lib/queryEngine/types').QueryTree, id: string)
 function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
   const rule = useQueryStore((s) => findRule(s.tree, ruleId))
   const validationErrors = useQueryStore((s) => s.validationErrors)
+  const isTouched = useQueryStore((s) => s.isTouched)
   const { updateRule, removeNode } = useQueryStore.getState()
   const activeSchema = useSchemaStore((s) => s.activeSchema)
 
@@ -60,7 +61,7 @@ function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
   const schema = SCHEMAS[activeSchema]
   const fieldType = schema[rule.field]?.type ?? null
   const fieldSchema = rule.field ? schema[rule.field] : undefined
-  const error = validationErrors.find((e) => e.nodeId === ruleId)
+  const error = isTouched ? validationErrors.find((e) => e.nodeId === ruleId) : null
 
   function handleFieldChange(field: string) {
     updateRule(ruleId, { field, operator: 'equals', value: '' })

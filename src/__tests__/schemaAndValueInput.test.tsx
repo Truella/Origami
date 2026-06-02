@@ -19,8 +19,8 @@ describe('Schema Switching and ValueInput', () => {
   it('Switching schema selector to "orders" -> field selector shows order fields (not user fields)', () => {
     render(<QueryBuilder />)
     
-    const schemaSelector = screen.getByTestId('schema-selector')
-    fireEvent.change(schemaSelector, { target: { value: 'orders' } })
+    const ordersTab = screen.getByTestId('schema-tab-orders')
+    fireEvent.click(ordersTab)
     
     // Users has "Email", Orders has "Order ID"
     expect(screen.getByText('Order ID')).toBeInTheDocument()
@@ -34,8 +34,8 @@ describe('Schema Switching and ValueInput', () => {
     fireEvent.click(screen.getByTestId('add-rule'))
     expect(screen.getAllByTestId('rule-row')).toHaveLength(2)
     
-    const schemaSelector = screen.getByTestId('schema-selector')
-    fireEvent.change(schemaSelector, { target: { value: 'products' } })
+    const productsTab = screen.getByTestId('schema-tab-products')
+    fireEvent.click(productsTab)
     
     // Should reset to 1 rule
     expect(screen.getAllByTestId('rule-row')).toHaveLength(1)

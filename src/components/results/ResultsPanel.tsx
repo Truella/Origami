@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useMemo, useEffect } from "react";
+import React, { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { useQueryStore } from "@/store/queryStore";
 import { useSchemaStore } from "@/store/schemaStore";
 import { useUIStore } from "@/store/uiStore";
@@ -26,7 +26,13 @@ export default function ResultsPanel() {
   const tree = useQueryStore((s) => s.tree);
   const validationErrors = useQueryStore((s) => s.validationErrors);
   const activeSchema = useSchemaStore((s) => s.activeSchema);
-  const { addToHistory, executeTrigger, triggerExecute } = useUIStore();
+  
+  // Use specific selectors for stability and to prevent unnecessary re-renders
+  const executeTrigger = useUIStore((s) => s.executeTrigger);
+  const addToHistory = useUIStore((s) => s.addToHistory);
+  const markExecuted = useUIStore((s) => s.markExecuted);
+  
+  const lastProcessedTrigger = useRef(0);
 
   const sqlOutput = useMemo(() => generateSQL(tree, activeSchema), [tree, activeSchema]);
   const isTreeValid = validationErrors.length === 0 && !!sqlOutput;
@@ -56,12 +62,14 @@ export default function ResultsPanel() {
     });
     
     // Trigger pulse animation in preview
-    triggerExecute();
-  }, [isTreeValid, tree, activeSchema, addToHistory, triggerExecute]);
+    markExecuted();
+  }, [isTreeValid, tree, activeSchema, addToHistory, markExecuted]);
 
   // Handle keyboard shortcut trigger
   useEffect(() => {
-    if (executeTrigger > 0 && isTreeValid && !isLoading) {
+    if (executeTrigger > lastProcessedTrigger.current && isTreeValid && !isLoading) {
+      lastProcessedTrigger.current = executeTrigger;
+      // Use a small timeout to escape the current render cycle
       const timer = setTimeout(() => handleExecute(), 0);
       return () => clearTimeout(timer);
     }
@@ -115,7 +123,7 @@ export default function ResultsPanel() {
   return (
     <div className="h-full flex flex-col">
       {/* Header bar */}
-      <div className="flex items-center justify-between px-4 h-10 border-b border-border shrink-0">
+      <div className="flex items-center justify-between px-4 h-10 border-b border-border shrink-0 bg-surface">
         <div className="flex items-center gap-4">
           <span className="text-xs font-medium text-text-secondary">Results</span>
           {hasExecuted && results !== null && !isLoading && (
@@ -203,4 +211,3 @@ export default function ResultsPanel() {
     </div>
   );
 }
-

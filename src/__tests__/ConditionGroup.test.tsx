@@ -87,9 +87,8 @@ describe('ConditionGroup Integration', () => {
     const groups = screen.getAllByTestId('condition-group')
     expect(groups).toHaveLength(3) // Root, Depth 1, Depth 2
     
-    // Depth 2 group should have marginLeft: 32px (depth * 16)
-    // We check style property
-    expect(groups[2]).toHaveStyle('margin-left: 32px')
+    // Depth 2 group should have ml-4 class
+    expect(groups[2]).toHaveClass('ml-4')
   })
 
   it('AND/OR toggle -> clicking OR changes the group\'s logic in the store; button visually active', () => {
@@ -101,12 +100,12 @@ describe('ConditionGroup Integration', () => {
     
     // Default is AND
     expect(useQueryStore.getState().tree.logic).toBe('AND')
-    expect(andBtn).toHaveClass('bg-forge-ember')
+    expect(andBtn).toHaveClass('bg-accent')
     
     fireEvent.click(orBtn)
     
     expect(useQueryStore.getState().tree.logic).toBe('OR')
-    expect(orBtn).toHaveClass('bg-forge-ember')
-    expect(andBtn).not.toHaveClass('bg-forge-ember')
+    expect(orBtn).toHaveClass('bg-accent')
+    expect(andBtn).not.toHaveClass('bg-accent')
   })
 })

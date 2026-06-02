@@ -13,6 +13,7 @@ import QueryStats from "./QueryStats";
 
 export default function QueryBuilder() {
   const tree = useQueryStore((s) => s.tree);
+  const isTouched = useQueryStore((s) => s.isTouched);
   const { resetTree, revalidate, setTree } = useQueryStore();
   const activeSchema = useSchemaStore((s) => s.activeSchema);
   const setActiveSchema = useSchemaStore((s) => s.setActiveSchema);
@@ -27,19 +28,24 @@ export default function QueryBuilder() {
     }
   }, [importErrorMessage]);
 
+  // Auto-revalidate whenever the tree or schema changes, but only if touched
+  useEffect(() => {
+    if (isTouched) {
+      revalidate(SCHEMAS[activeSchema]);
+    }
+  }, [tree, activeSchema, revalidate, isTouched]);
+
   const handleSchemaChange = useCallback(
     (schemaKey: SchemaKey) => {
       setActiveSchema(schemaKey);
       resetTree();
-      revalidate(SCHEMAS[schemaKey]);
     },
-    [setActiveSchema, resetTree, revalidate],
+    [setActiveSchema, resetTree],
   );
 
   const handleReset = useCallback(() => {
     resetTree();
-    revalidate(SCHEMAS[activeSchema]);
-  }, [resetTree, revalidate, activeSchema]);
+  }, [resetTree]);
 
   const handleExport = useCallback(() => {
     const json = exportQuery(tree, activeSchema);
@@ -71,12 +77,9 @@ export default function QueryBuilder() {
             const parsed = JSON.parse(text);
             if (parsed.schemaKey && SCHEMAS[parsed.schemaKey as SchemaKey]) {
               setActiveSchema(parsed.schemaKey as SchemaKey);
-              revalidate(SCHEMAS[parsed.schemaKey as SchemaKey]);
-            } else {
-              revalidate(SCHEMAS[activeSchema]);
             }
           } catch {
-            revalidate(SCHEMAS[activeSchema]);
+            // keep current schema
           }
           setImportError(null);
         }
@@ -94,10 +97,11 @@ export default function QueryBuilder() {
       <div className="flex items-center justify-between bg-surface border border-border p-3 rounded-lg gap-3 flex-wrap">
         <div className="flex items-center gap-3">
           {/* Schema pill tabs */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" data-testid="schema-selector">
             {(Object.keys(SCHEMAS) as SchemaKey[]).map((key) => (
               <button
                 key={key}
+                data-testid={`schema-tab-${key}`}
                 onClick={() => handleSchemaChange(key)}
                 className={`text-xs font-medium px-3 py-1.5 rounded-md transition-colors ${
                   activeSchema === key
