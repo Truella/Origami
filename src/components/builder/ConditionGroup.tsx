@@ -21,6 +21,8 @@ import {
 
 import type { GroupNode, QueryNode } from "@/lib/queryEngine/types";
 import { useQueryStore } from "@/store/queryStore";
+import { useSchemaStore } from "@/store/schemaStore";
+import { SCHEMAS } from "@/lib/schemas";
 
 import RuleRow from "./RuleRow";
 
@@ -43,8 +45,8 @@ function findGroup(node: QueryNode, id: string): GroupNode | null {
 function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
   const group = useQueryStore((s) => findGroup(s.tree, groupId));
   const validationErrors = useQueryStore((s) => s.validationErrors);
-  const isTouched = useQueryStore((s) => s.isTouched);
-  const { addRule, addGroup, removeNode, setLogic, moveNode } = useQueryStore();
+  const { addRule, addGroup, removeNode, setLogic, moveNode, touchNode, revalidate } = useQueryStore();
+  const activeSchema = useSchemaStore((s) => s.activeSchema);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const {
@@ -66,17 +68,36 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
 
   const handleToggleCollapse = useCallback(() => setIsCollapsed((v) => !v), []);
   const handleSetAnd = useCallback(
-    () => setLogic(groupId, "AND"),
-    [setLogic, groupId],
+    () => {
+      setLogic(groupId, "AND");
+      touchNode(groupId);
+      revalidate(SCHEMAS[activeSchema]);
+    },
+    [setLogic, groupId, touchNode, revalidate, activeSchema],
   );
   const handleSetOr = useCallback(
-    () => setLogic(groupId, "OR"),
-    [setLogic, groupId],
+    () => {
+      setLogic(groupId, "OR");
+      touchNode(groupId);
+      revalidate(SCHEMAS[activeSchema]);
+    },
+    [setLogic, groupId, touchNode, revalidate, activeSchema],
   );
-  const handleAddRule = useCallback(() => addRule(groupId), [addRule, groupId]);
+  const handleAddRule = useCallback(
+    () => {
+      addRule(groupId);
+      touchNode(groupId);
+      revalidate(SCHEMAS[activeSchema]);
+    },
+    [addRule, groupId, touchNode, revalidate, activeSchema],
+  );
   const handleAddGroup = useCallback(
-    () => addGroup(groupId),
-    [addGroup, groupId],
+    () => {
+      addGroup(groupId);
+      touchNode(groupId);
+      revalidate(SCHEMAS[activeSchema]);
+    },
+    [addGroup, groupId, touchNode, revalidate, activeSchema],
   );
   const handleRemove = useCallback(
     () => removeNode(groupId),
@@ -89,14 +110,16 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
       if (over && active.id !== over.id && group) {
         const newIndex = group.children.findIndex((c) => c.id === over.id);
         moveNode(String(active.id), groupId, newIndex);
+        touchNode(groupId);
+        revalidate(SCHEMAS[activeSchema]);
       }
     },
-    [group, groupId, moveNode],
+    [group, groupId, moveNode, touchNode, revalidate, activeSchema],
   );
 
   if (!group) return null;
 
-  const error = isTouched ? validationErrors.find((e) => e.nodeId === groupId) : null;
+  const error = validationErrors.find((e) => e.nodeId === groupId);
 
   return (
     <div

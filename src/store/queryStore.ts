@@ -40,6 +40,10 @@ interface QueryStore {
   resetTree: () => void
   setTree: (tree: QueryTree) => void
   revalidate: (schema: SchemaDefinition) => void
+  touchedNodes: Set<string>
+  touchNode: (nodeId: string) => void
+  untouchNode: (nodeId: string) => void
+  resetTouched: () => void
 }
 
 export const useQueryStore = create<QueryStore>()(
@@ -48,6 +52,7 @@ export const useQueryStore = create<QueryStore>()(
     validationErrors: [],
     isDirty: false,
     isTouched: false,
+    touchedNodes: new Set<string>(),
 
     addRule: (parentGroupId) =>
       set((state) => {
@@ -68,6 +73,7 @@ export const useQueryStore = create<QueryStore>()(
         state.tree = helperRemoveNode(state.tree, nodeId)
         state.isDirty = true
         state.isTouched = true
+        state.untouchNode(nodeId)
       }),
 
     updateRule: (ruleId, patch) =>
@@ -97,6 +103,7 @@ export const useQueryStore = create<QueryStore>()(
         state.validationErrors = []
         state.isDirty = false
         state.isTouched = false
+        state.resetTouched()
       }),
 
     setTree: (tree) =>
@@ -108,7 +115,22 @@ export const useQueryStore = create<QueryStore>()(
 
     revalidate: (schema) =>
       set((state) => {
-        state.validationErrors = validateTree(state.tree, schema)
+        state.validationErrors = validateTree(state.tree, schema).filter((e) => state.touchedNodes.has(e.nodeId))
+      }),
+    
+    touchNode: (nodeId) =>
+      set((state) => {
+        state.touchedNodes.add(nodeId)
+      }),
+    
+    untouchNode: (nodeId) =>
+      set((state) => {
+        state.touchedNodes.delete(nodeId)
+      }),
+    
+    resetTouched: () =>
+      set((state) => {
+        state.touchedNodes.clear()
       }),
   })),
 )

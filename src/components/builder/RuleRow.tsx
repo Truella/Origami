@@ -35,8 +35,7 @@ function findRule(tree: import('@/lib/queryEngine/types').QueryTree, id: string)
 function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
   const rule = useQueryStore((s) => findRule(s.tree, ruleId))
   const validationErrors = useQueryStore((s) => s.validationErrors)
-  const isTouched = useQueryStore((s) => s.isTouched)
-  const { updateRule, removeNode } = useQueryStore.getState()
+  const { updateRule, removeNode, touchNode, revalidate } = useQueryStore()
   const activeSchema = useSchemaStore((s) => s.activeSchema)
 
   const {
@@ -61,18 +60,24 @@ function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
   const schema = SCHEMAS[activeSchema]
   const fieldType = schema[rule.field]?.type ?? null
   const fieldSchema = rule.field ? schema[rule.field] : undefined
-  const error = isTouched ? validationErrors.find((e) => e.nodeId === ruleId) : null
+  const error = validationErrors.find((e) => e.nodeId === ruleId)
 
   function handleFieldChange(field: string) {
     updateRule(ruleId, { field, operator: 'equals', value: '' })
+    touchNode(ruleId)
+    revalidate(SCHEMAS[activeSchema])
   }
 
   function handleOperatorChange(operator: RuleNode['operator']) {
     updateRule(ruleId, { operator, value: '' })
+    touchNode(ruleId)
+    revalidate(SCHEMAS[activeSchema])
   }
 
   function handleValueChange(value: unknown, valueTo?: unknown) {
     updateRule(ruleId, { value, valueTo })
+    touchNode(ruleId)
+    revalidate(SCHEMAS[activeSchema])
   }
 
   return (
