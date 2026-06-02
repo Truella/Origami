@@ -21,6 +21,8 @@ import {
 
 import type { GroupNode, QueryNode } from "@/lib/queryEngine/types";
 import { useQueryStore } from "@/store/queryStore";
+import { useSchemaStore } from "@/store/schemaStore";
+import { SCHEMAS } from "@/lib/schemas";
 
 import RuleRow from "./RuleRow";
 
@@ -43,8 +45,8 @@ function findGroup(node: QueryNode, id: string): GroupNode | null {
 function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
   const group = useQueryStore((s) => findGroup(s.tree, groupId));
   const validationErrors = useQueryStore((s) => s.validationErrors);
-  const isTouched = useQueryStore((s) => s.isTouched);
-  const { addRule, addGroup, removeNode, setLogic, moveNode } = useQueryStore();
+  const { addRule, addGroup, removeNode, setLogic, moveNode, touchNode, revalidate } = useQueryStore();
+  const activeSchema = useSchemaStore((s) => s.activeSchema);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const {
@@ -66,17 +68,36 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
 
   const handleToggleCollapse = useCallback(() => setIsCollapsed((v) => !v), []);
   const handleSetAnd = useCallback(
-    () => setLogic(groupId, "AND"),
-    [setLogic, groupId],
+    () => {
+      setLogic(groupId, "AND");
+      touchNode(groupId);
+      revalidate(SCHEMAS[activeSchema]);
+    },
+    [setLogic, groupId, touchNode, revalidate, activeSchema],
   );
   const handleSetOr = useCallback(
-    () => setLogic(groupId, "OR"),
-    [setLogic, groupId],
+    () => {
+      setLogic(groupId, "OR");
+      touchNode(groupId);
+      revalidate(SCHEMAS[activeSchema]);
+    },
+    [setLogic, groupId, touchNode, revalidate, activeSchema],
   );
-  const handleAddRule = useCallback(() => addRule(groupId), [addRule, groupId]);
+  const handleAddRule = useCallback(
+    () => {
+      addRule(groupId);
+      touchNode(groupId);
+      revalidate(SCHEMAS[activeSchema]);
+    },
+    [addRule, groupId, touchNode, revalidate, activeSchema],
+  );
   const handleAddGroup = useCallback(
-    () => addGroup(groupId),
-    [addGroup, groupId],
+    () => {
+      addGroup(groupId);
+      touchNode(groupId);
+      revalidate(SCHEMAS[activeSchema]);
+    },
+    [addGroup, groupId, touchNode, revalidate, activeSchema],
   );
   const handleRemove = useCallback(
     () => removeNode(groupId),
@@ -89,14 +110,16 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
       if (over && active.id !== over.id && group) {
         const newIndex = group.children.findIndex((c) => c.id === over.id);
         moveNode(String(active.id), groupId, newIndex);
+        touchNode(groupId);
+        revalidate(SCHEMAS[activeSchema]);
       }
     },
-    [group, groupId, moveNode],
+    [group, groupId, moveNode, touchNode, revalidate, activeSchema],
   );
 
   if (!group) return null;
 
-  const error = isTouched ? validationErrors.find((e) => e.nodeId === groupId) : null;
+  const error = validationErrors.find((e) => e.nodeId === groupId);
 
   return (
     <div
@@ -124,7 +147,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
           onClick={handleToggleCollapse}
           aria-label={isCollapsed ? "Expand group" : "Collapse group"}
           data-testid="collapse-toggle"
-          className="text-text-tertiary hover:text-text-primary transition-colors text-sm w-4 shrink-0 flex items-center justify-center"
+          className="text-text-tertiary hover:text-text-primary transition-colors text-sm w-4 shrink-0 flex items-center justify-center cursor-pointer"
         >
           <motion.span
             animate={{ rotate: isCollapsed ? -90 : 0 }}
@@ -140,7 +163,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
             type="button"
             onClick={handleSetAnd}
             data-testid="logic-and"
-            className={`px-3 py-1 text-xs font-medium rounded-full transition-colors ${
+            className={`px-3 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer ${
               group.logic === "AND"
                 ? "bg-accent text-accent-foreground"
                 : "bg-transparent text-text-tertiary hover:text-text-secondary"
@@ -152,7 +175,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
             type="button"
             onClick={handleSetOr}
             data-testid="logic-or"
-            className={`px-3 py-1 text-xs font-medium rounded-full transition-colors ${
+            className={`px-3 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer ${
               group.logic === "OR"
                 ? "bg-accent text-accent-foreground"
                 : "bg-transparent text-text-tertiary hover:text-text-secondary"
@@ -167,7 +190,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
           type="button"
           onClick={handleAddRule}
           data-testid="add-rule"
-          className="bg-transparent border border-border text-text-secondary text-sm px-3 py-1.5 rounded-md hover:border-text-secondary hover:text-text-primary transition-colors flex items-center gap-1"
+          className="bg-transparent border border-border text-text-secondary text-sm px-3 py-1.5 rounded-md hover:border-text-secondary hover:text-text-primary transition-colors flex items-center gap-1 cursor-pointer"
         >
           <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={1.5} />
           Rule
@@ -180,8 +203,8 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
           data-testid="add-group"
           className={
             depth === 0
-              ? "bg-accent text-accent-foreground text-sm font-medium px-3 py-1.5 rounded-md hover:opacity-90 transition-opacity flex items-center gap-1"
-              : "bg-transparent border border-border text-text-secondary text-sm px-3 py-1.5 rounded-md hover:border-text-secondary hover:text-text-primary transition-colors flex items-center gap-1"
+              ? "bg-accent text-accent-foreground text-sm font-medium px-3 py-1.5 rounded-md hover:opacity-90 transition-opacity flex items-center gap-1 cursor-pointer"
+              : "bg-transparent border border-border text-text-secondary text-sm px-3 py-1.5 rounded-md hover:border-text-secondary hover:text-text-primary transition-colors flex items-center gap-1 cursor-pointer"
           }
         >
           <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={1.5} />
@@ -195,7 +218,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
             onClick={handleRemove}
             aria-label="Remove group"
             data-testid="remove-group"
-            className="ml-auto text-text-tertiary hover:text-danger transition-colors"
+            className="ml-auto text-text-tertiary hover:text-danger transition-colors cursor-pointer"
           >
             <HugeiconsIcon icon={Delete02Icon} size={16} strokeWidth={1.5} />
           </button>

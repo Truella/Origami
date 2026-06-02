@@ -1,32 +1,32 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowDown01Icon, ArrowUp01Icon } from '@hugeicons/core-free-icons'
 import QueryPreview from '@/components/preview/QueryPreview'
 import ResultsPanel from '@/components/results/ResultsPanel'
+import { useUIStore } from '@/store/uiStore'
 
 export default function BottomPanel() {
-  const [isOpen, setIsOpen] = useState(true)
-
-  const toggleOpen = () => setIsOpen((prev) => !prev)
+  const isPanelOpen = useUIStore(s => s.isPanelOpen)
+  const togglePanel = useUIStore(s => s.togglePanel)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'j') {
         e.preventDefault()
-        toggleOpen()
+        togglePanel()
       }
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  }, [togglePanel])
 
   return (
     <div 
       className="flex flex-col border-t border-border transition-all duration-200 overflow-hidden"
-      style={{ height: isOpen ? '340px' : '40px' }}
+      style={{ height: isPanelOpen ? '340px' : '40px' }}
     >
       {/* Tab bar — always visible */}
       <div className="flex items-center justify-between px-4 h-10 shrink-0 border-b border-border bg-surface">
@@ -38,16 +38,16 @@ export default function BottomPanel() {
           </kbd>
         </div>
         <button 
-          onClick={toggleOpen} 
-          className="text-text-tertiary hover:text-text-primary transition-colors"
-          aria-label={isOpen ? "Collapse panel" : "Expand panel"}
+          onClick={togglePanel} 
+          className="text-text-tertiary hover:text-text-primary transition-colors cursor-pointer"
+          aria-label={isPanelOpen ? "Collapse panel" : "Expand panel"}
         >
-          <HugeiconsIcon icon={isOpen ? ArrowDown01Icon : ArrowUp01Icon} size={16} strokeWidth={1.5} />
+          <HugeiconsIcon icon={isPanelOpen ? ArrowDown01Icon : ArrowUp01Icon} size={16} strokeWidth={1.5} />
         </button>
       </div>
 
       {/* Panel content — hidden when collapsed */}
-      {isOpen && (
+      {isPanelOpen && (
         <div className="flex flex-1 divide-x divide-border overflow-hidden">
           <div className="flex-1 overflow-hidden">
             <QueryPreview />

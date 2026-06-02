@@ -1,5 +1,8 @@
 import { create } from 'zustand'
 import { immer } from 'zustand/middleware/immer'
+import { enableMapSet, produce } from 'immer'
+
+enableMapSet()
 
 import type { LogicOperator, QueryTree, RuleNode, SchemaDefinition, ValidationError } from '@/lib/queryEngine/types'
 import { validateTree } from '@/lib/queryEngine/validator'
@@ -11,7 +14,6 @@ import {
   removeNode as helperRemoveNode,
   updateRule as helperUpdateRule,
 } from '@/lib/utils/nodeHelpers'
-import { produce } from 'immer'
 
 // setLogic is not in nodeHelpers — implement it here with produce
 function setGroupLogic(tree: QueryTree, groupId: string, logic: LogicOperator): QueryTree {
@@ -40,6 +42,10 @@ interface QueryStore {
   resetTree: () => void
   setTree: (tree: QueryTree) => void
   revalidate: (schema: SchemaDefinition) => void
+  touchedNodes: Set<string>
+  touchNode: (nodeId: string) => void
+  untouchNode: (nodeId: string) => void
+  resetTouched: () => void
 }
 
 export const useQueryStore = create<QueryStore>()(
@@ -48,6 +54,7 @@ export const useQueryStore = create<QueryStore>()(
     validationErrors: [],
     isDirty: false,
     isTouched: false,
+    touchedNodes: new Set<string>(),
 
     addRule: (parentGroupId) =>
       set((state) => {
@@ -68,6 +75,7 @@ export const useQueryStore = create<QueryStore>()(
         state.tree = helperRemoveNode(state.tree, nodeId)
         state.isDirty = true
         state.isTouched = true
+        state.untouchNode(nodeId)
       }),
 
     updateRule: (ruleId, patch) =>
@@ -97,6 +105,7 @@ export const useQueryStore = create<QueryStore>()(
         state.validationErrors = []
         state.isDirty = false
         state.isTouched = false
+        state.resetTouched()
       }),
 
     setTree: (tree) =>
@@ -108,7 +117,22 @@ export const useQueryStore = create<QueryStore>()(
 
     revalidate: (schema) =>
       set((state) => {
-        state.validationErrors = validateTree(state.tree, schema)
+        state.validationErrors = validateTree(state.tree, schema).filter((e) => state.touchedNodes.has(e.nodeId))
+      }),
+    
+    touchNode: (nodeId) =>
+      set((state) => {
+        state.touchedNodes.add(nodeId)
+      }),
+    
+    untouchNode: (nodeId) =>
+      set((state) => {
+        state.touchedNodes.delete(nodeId)
+      }),
+    
+    resetTouched: () =>
+      set((state) => {
+        state.touchedNodes.clear()
       }),
   })),
 )

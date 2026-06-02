@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useUIStore } from "@/store/uiStore";
 
 export interface ShortcutCallbacks {
   onExecute: () => void;
@@ -20,9 +21,16 @@ export function useKeyboardShortcuts(callbacks: ShortcutCallbacks) {
       // Ctrl/Cmd + Enter -> Execute
       if (cmdOrCtrl && event.key === "Enter") {
         event.preventDefault();
-        callbacks.onExecute();
+        const isPanelOpen = useUIStore.getState().isPanelOpen;
+        if (!isPanelOpen) {
+          useUIStore.getState().setPanelOpen(true);
+          setTimeout(() => callbacks.onExecute(), 250);
+        } else {
+          callbacks.onExecute();
+        }
         return;
       }
+
 
       // Ctrl/Cmd + S -> Save Preset
       if (cmdOrCtrl && event.key === "s") {

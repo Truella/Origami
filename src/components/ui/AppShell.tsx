@@ -60,7 +60,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Header */}
       <header className="md:hidden h-12 bg-surface border-b border-border flex items-center px-4 shrink-0">
         <MobileMenuButton onClick={toggleMobileMenu} />
-        <Link href="/" className="ml-10 text-sm font-semibold text-text-primary tracking-tight hover:opacity-80 transition-opacity">
+        <Link href="/" className="ml-10 text-sm font-semibold text-text-primary tracking-tight hover:opacity-80 transition-opacity cursor-pointer">
           Origami
         </Link>
       </header>
@@ -70,7 +70,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <main className="flex-1 flex flex-col overflow-hidden">
           {/* Desktop Header */}
           <header className="hidden md:flex h-12 bg-surface border-b border-border items-center justify-between px-4 shrink-0">
-            <Link href="/" className="text-sm font-semibold text-text-primary tracking-tight hover:opacity-80 transition-opacity">
+            <Link href="/" className="text-sm font-semibold text-text-primary tracking-tight hover:opacity-80 transition-opacity cursor-pointer">
               Origami
             </Link>
             <ThemeToggle />
