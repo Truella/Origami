@@ -13,6 +13,7 @@ import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
 } from '@hugeicons/core-free-icons'
+import Link from 'next/link'
 
 interface SidebarItemProps {
   icon: IconSvgElement
@@ -44,9 +45,9 @@ function SidebarItem({ icon: Icon, label, collapsed, onClick }: SidebarItemProps
         onClick={onClick}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        className="flex items-center gap-3 px-3 py-2.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors text-sm w-full group"
+        className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors text-sm w-full group ${collapsed ? 'justify-center px-0' : ''}`}
       >
-        <HugeiconsIcon icon={Icon} size={20} strokeWidth={1.5} />
+        <HugeiconsIcon icon={Icon} size={24} strokeWidth={1.5} />
         {!collapsed && <span>{label}</span>}
         {collapsed && showTooltip && (
           <span className="opacity-100 visible text-text-tertiary absolute left-full ml-2 whitespace-nowrap text-xs px-2 py-1 rounded bg-surface-elevated border border-border z-[60]">
@@ -110,9 +111,9 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
         {/* Header: logo + collapse toggle */}
         <div className="flex items-center justify-between px-3 py-3 border-b border-border-subtle shrink-0 h-12">
           {!isCollapsed && (
-            <span className="text-text-primary font-medium text-sm tracking-tight">
+            <Link href="/" className="text-text-primary font-medium text-sm tracking-tight hover:opacity-80 transition-opacity">
               Origami
-            </span>
+            </Link>
           )}
           <button
             onClick={toggleCollapse}
@@ -162,12 +163,12 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
         <div className="border-t border-border-subtle p-3 shrink-0">
           <button
             onClick={toggleTheme}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors text-sm w-full"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors text-sm w-full ${isCollapsed ? 'justify-center px-0' : ''}`}
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             <HugeiconsIcon
               icon={isDark ? Sun01Icon : Moon01Icon}
-              size={20}
+              size={24}
               strokeWidth={1.5}
             />
             {!isCollapsed && <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>}
