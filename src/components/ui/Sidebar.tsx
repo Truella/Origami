@@ -45,9 +45,13 @@ function SidebarItem({ icon: Icon, label, collapsed, onClick }: SidebarItemProps
         onClick={onClick}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors text-sm w-full group ${collapsed ? 'justify-center px-0' : ''}`}
+        className={
+          collapsed
+            ? "flex items-center justify-center w-full py-3 text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors rounded-md cursor-pointer"
+            : "flex items-center gap-3 px-3 py-2.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors text-sm w-full"
+        }
       >
-        <HugeiconsIcon icon={Icon} size={24} strokeWidth={1.5} />
+        <HugeiconsIcon icon={Icon} size={collapsed ? 24 : 20} strokeWidth={1.5} />
         {!collapsed && <span>{label}</span>}
         {collapsed && showTooltip && (
           <span className="opacity-100 visible text-text-tertiary absolute left-full ml-2 whitespace-nowrap text-xs px-2 py-1 rounded bg-surface-elevated border border-border z-[60]">
@@ -104,7 +108,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
         className={`
           fixed md:relative z-50 h-screen shrink-0 bg-surface border-r border-border flex flex-col
           transition-all duration-200 md:translate-x-0
-          ${isCollapsed ? 'w-[56px]' : 'w-[240px]'}
+          ${isCollapsed ? 'w-[60px]' : 'w-[240px]'}
           ${isMobileOpen ? 'translate-x-0 -translate-x-0' : '-translate-x-full md:translate-x-0'}
         `}
       >
@@ -122,7 +126,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
           >
             <HugeiconsIcon
               icon={isCollapsed ? ArrowRight01Icon : ArrowLeft01Icon}
-              size={16}
+              size={20}
               strokeWidth={1.5}
             />
           </button>
@@ -134,7 +138,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
           >
             <HugeiconsIcon
               icon={ArrowLeft01Icon}
-              size={16}
+              size={20}
               strokeWidth={1.5}
             />
           </button>
@@ -168,7 +172,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
           >
             <HugeiconsIcon
               icon={isDark ? Sun01Icon : Moon01Icon}
-              size={24}
+              size={20}
               strokeWidth={1.5}
             />
             {!isCollapsed && <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>}
