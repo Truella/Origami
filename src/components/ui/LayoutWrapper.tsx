@@ -22,16 +22,23 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
   }
 
   return (
-    <>
-      <MobileMenuButton onClick={toggleMobileMenu} />
-      <div className="flex h-screen overflow-hidden">
+    <div className="flex flex-col h-screen overflow-hidden">
+      {/* Mobile Header */}
+      <header className="md:hidden h-12 bg-surface border-b border-border flex items-center px-4 shrink-0">
+        <MobileMenuButton onClick={toggleMobileMenu} />
+        <span className="ml-10 text-sm font-semibold text-text-primary tracking-tight">
+          Origami
+        </span>
+      </header>
+
+      <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
         <Sidebar isMobileOpen={isMobileOpen} onMobileClose={closeMobileMenu} />
 
         {/* Main area */}
         <main className="flex-1 flex flex-col overflow-hidden">
-          {/* Top nav bar */}
-          <header className="h-12 bg-surface border-b border-border flex items-center justify-between px-4 shrink-0">
+          {/* Desktop Header */}
+          <header className="hidden md:flex h-12 bg-surface border-b border-border items-center justify-between px-4 shrink-0">
             <span className="text-sm font-semibold text-text-primary tracking-tight">
               Origami
             </span>
@@ -50,7 +57,8 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
           </div>
         </main>
       </div>
-    </>
+    </div>
   )
 }
+
 
