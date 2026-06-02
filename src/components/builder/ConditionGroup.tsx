@@ -92,6 +92,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
     <div
       ref={setNodeRef}
       style={style}
+      data-testid="condition-group"
       className="border border-forge-rim rounded-lg bg-forge-void"
     >
       {/* Group header */}
@@ -112,6 +113,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
           type="button"
           onClick={handleToggleCollapse}
           aria-label={isCollapsed ? "Expand group" : "Collapse group"}
+          data-testid="collapse-toggle"
           className="text-forge-ash hover:text-forge-silver transition-colors text-sm w-4 shrink-0"
         >
           {isCollapsed ? "▶" : "▼"}
@@ -122,6 +124,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
           <button
             type="button"
             onClick={handleSetAnd}
+            data-testid="logic-and"
             className={`px-3 py-1 text-xs font-mono transition-colors ${
               group.logic === "AND"
                 ? "bg-forge-ember text-forge-void"
@@ -133,6 +136,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
           <button
             type="button"
             onClick={handleSetOr}
+            data-testid="logic-or"
             className={`px-3 py-1 text-xs font-mono transition-colors ${
               group.logic === "OR"
                 ? "bg-forge-ember text-forge-void"
@@ -147,6 +151,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
         <button
           type="button"
           onClick={handleAddRule}
+          data-testid="add-rule"
           className="px-2 py-1 text-xs font-mono text-forge-ash hover:text-forge-silver border border-forge-rim rounded transition-colors"
         >
           + Rule
@@ -156,6 +161,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
         <button
           type="button"
           onClick={handleAddGroup}
+          data-testid="add-group"
           className="px-2 py-1 text-xs font-mono text-forge-ash hover:text-forge-silver border border-forge-rim rounded transition-colors"
         >
           + Group
@@ -167,6 +173,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
             type="button"
             onClick={handleRemove}
             aria-label="Remove group"
+            data-testid="remove-group"
             className="ml-auto text-forge-ash hover:text-forge-danger transition-colors text-sm"
           >
             ×
@@ -183,7 +190,7 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
 
       {/* Children */}
       {!isCollapsed && (
-        <div className="p-3 space-y-2">
+        <div className="p-3 space-y-2" data-testid="group-children">
           <DndContext
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}

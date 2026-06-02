@@ -103,6 +103,7 @@ export default function QueryBuilder() {
           <select
             value={activeSchema}
             onChange={handleSchemaChange}
+            data-testid="schema-selector"
             className="bg-forge-plate border border-forge-rim text-forge-silver text-sm rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-forge-ember"
           >
             <option value="users">Users</option>
