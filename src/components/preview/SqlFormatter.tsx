@@ -80,11 +80,11 @@ function tokenizeSQL(sql: string): Token[] {
 }
 
 const TOKEN_STYLES: Record<TokenType, string> = {
-  keyword: "text-forge-spark font-bold",
-  field: "text-forge-ember",
-  string: "text-forge-safe",
-  number: "text-forge-silver",
-  operator: "text-forge-ash",
+  keyword: "text-text-primary font-semibold",
+  field: "text-success",
+  string: "text-text-secondary",
+  number: "text-text-primary",
+  operator: "text-text-tertiary",
   text: "",
 };
 
@@ -93,7 +93,7 @@ function SqlFormatter({ tree, schemaKey }: SqlFormatterProps) {
 
   if (!sql) {
     return (
-      <span className="text-forge-ash italic">
+      <span className="text-text-tertiary text-sm italic">
         Start adding conditions to see your query...
       </span>
     );
@@ -111,5 +111,6 @@ function SqlFormatter({ tree, schemaKey }: SqlFormatterProps) {
     </pre>
   );
 }
+
 
 export default React.memo(SqlFormatter);

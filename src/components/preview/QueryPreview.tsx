@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { useQueryStore } from "@/store/queryStore";
 import { useSchemaStore } from "@/store/schemaStore";
 import { useUIStore } from "@/store/uiStore";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Copy01Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
 import {
   generateSQL,
   generateMongo,
@@ -74,18 +76,18 @@ export default function QueryPreview() {
   ];
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full flex flex-col bg-surface">
       {/* Tab bar */}
-      <div className="flex items-center justify-between border-b border-forge-rim pr-4">
-        <div className="flex">
+      <div className="flex items-center border-b border-border px-4 gap-1 shrink-0 h-10">
+        <div className="flex h-full items-center gap-1">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-[1px] ${
+              className={`px-3 h-full text-xs transition-colors flex items-center ${
                 activeTab === tab.id
-                  ? "text-forge-ember border-forge-ember"
-                  : "text-forge-ash border-transparent hover:text-forge-silver"
+                  ? "text-text-primary font-medium border-b-2 border-text-primary pb-px"
+                  : "text-text-tertiary hover:text-text-secondary"
               }`}
             >
               {tab.label}
@@ -93,38 +95,30 @@ export default function QueryPreview() {
           ))}
         </div>
 
-        <div className="flex items-center gap-4">
-          {errorCount > 0 && (
-            <span className="text-forge-danger text-xs font-mono animate-pulse">
-              ⚠ {errorCount} {errorCount === 1 ? "error" : "errors"}
-            </span>
-          )}
+        {errorCount > 0 && (
+          <div className="ml-2 text-xs text-danger flex items-center gap-1">
+            <HugeiconsIcon icon={AlertCircleIcon} size={12} strokeWidth={1.5} />
+            <span>{errorCount}</span>
+          </div>
+        )}
 
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="text-forge-ash hover:text-forge-ember text-xs font-mono transition-colors"
-          >
-            {copied ? "Copied!" : "Copy"}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="ml-auto text-text-tertiary hover:text-text-primary transition-colors text-xs flex items-center gap-1.5"
+        >
+          <HugeiconsIcon icon={Copy01Icon} size={14} strokeWidth={1.5} />
+          <span>{copied ? "Copied!" : "Copy"}</span>
+        </button>
       </div>
 
       {/* Content Area */}
       <motion.div
         key={lastExecutedAt}
-        animate={{
-          boxShadow: [
-            "0 0 0px #f97316",
-            "0 0 16px #f97316",
-            "0 0 0px #f97316",
-          ],
-        }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
         className="flex-1 p-4 overflow-auto font-mono text-sm relative"
       >
         {isEmpty && (
-          <div className="mb-4 text-forge-ash text-xs italic">
+          <div className="text-text-tertiary text-sm italic">
             Add conditions to the builder to preview your query
           </div>
         )}
@@ -142,3 +136,4 @@ export default function QueryPreview() {
     </div>
   );
 }
+

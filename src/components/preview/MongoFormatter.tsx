@@ -15,11 +15,12 @@ function MongoFormatter({ tree }: MongoFormatterProps) {
 
   if (isEmpty) {
     return (
-      <span className="text-forge-ash italic">
+      <span className="text-text-tertiary text-sm italic">
         Start adding conditions to see your query...
       </span>
     );
   }
+
 
   const json = JSON.stringify(result, null, 2);
 
