@@ -3,6 +3,7 @@
 import { useState, useRef, useSyncExternalStore } from 'react'
 import { useTheme } from 'next-themes'
 import { HugeiconsIcon } from '@hugeicons/react'
+import type { IconSvgElement } from '@hugeicons/react'
 import {
   Database01Icon,
   Clock01Icon,
@@ -14,7 +15,7 @@ import {
 } from '@hugeicons/core-free-icons'
 
 interface SidebarItemProps {
-  icon: React.ComponentType<{ size?: number | string; strokeWidth?: number | string; color?: string }>
+  icon: IconSvgElement
   label: string
   collapsed: boolean
   onClick?: () => void
@@ -22,7 +23,7 @@ interface SidebarItemProps {
 
 function SidebarItem({ icon: Icon, label, collapsed, onClick }: SidebarItemProps) {
   const [showTooltip, setShowTooltip] = useState(false)
-  const timeoutRef = useRef<NodeJS.Timeout>()
+  const timeoutRef = useRef<NodeJS.Timeout>(undefined)
 
   const handleMouseEnter = () => {
     if (collapsed) {
