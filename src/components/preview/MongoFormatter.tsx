@@ -9,7 +9,7 @@ interface MongoFormatterProps {
   tree: QueryTree;
 }
 
-export default function MongoFormatter({ tree }: MongoFormatterProps) {
+function MongoFormatter({ tree }: MongoFormatterProps) {
   const result = generateMongo(tree);
   const isEmpty = Object.keys(result).length === 0;
 
@@ -29,3 +29,5 @@ export default function MongoFormatter({ tree }: MongoFormatterProps) {
     </pre>
   );
 }
+
+export default React.memo(MongoFormatter);

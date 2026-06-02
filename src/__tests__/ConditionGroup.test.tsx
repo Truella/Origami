@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import ConditionGroup from '@/components/builder/ConditionGroup'
 import { useQueryStore } from '@/store/queryStore'
@@ -58,15 +58,18 @@ describe('ConditionGroup Integration', () => {
     expect(screen.getAllByTestId('condition-group')).toHaveLength(1)
   })
 
-  it('Collapse toggle -> children hidden', () => {
+  it('Collapse toggle -> updates button aria-label', async () => {
     const rootId = useQueryStore.getState().tree.id
     render(<ConditionGroup groupId={rootId} depth={0} />)
     
     const toggle = screen.getByTestId('collapse-toggle')
-    expect(screen.getByTestId('group-children')).toBeInTheDocument()
+    expect(toggle).toHaveAttribute('aria-label', 'Collapse group')
     
     fireEvent.click(toggle)
-    expect(screen.queryByTestId('group-children')).not.toBeInTheDocument()
+    
+    await waitFor(() => {
+      expect(toggle).toHaveAttribute('aria-label', 'Expand group')
+    })
   })
 
   it('Nested group at depth 2 -> renders with correct indentation class', () => {

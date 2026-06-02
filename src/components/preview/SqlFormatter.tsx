@@ -88,7 +88,7 @@ const TOKEN_STYLES: Record<TokenType, string> = {
   text: "",
 };
 
-export default function SqlFormatter({ tree, schemaKey }: SqlFormatterProps) {
+function SqlFormatter({ tree, schemaKey }: SqlFormatterProps) {
   const sql = generateSQL(tree, schemaKey);
 
   if (!sql) {
@@ -111,3 +111,5 @@ export default function SqlFormatter({ tree, schemaKey }: SqlFormatterProps) {
     </pre>
   );
 }
+
+export default React.memo(SqlFormatter);

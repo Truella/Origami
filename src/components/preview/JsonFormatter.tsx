@@ -9,7 +9,7 @@ interface JsonFormatterProps {
   tree: QueryTree;
 }
 
-export default function JsonFormatter({ tree }: JsonFormatterProps) {
+function JsonFormatter({ tree }: JsonFormatterProps) {
   const result = generateJSONFilter(tree);
   const isEmpty = Object.keys(result).length === 0;
 
@@ -29,3 +29,5 @@ export default function JsonFormatter({ tree }: JsonFormatterProps) {
     </pre>
   );
 }
+
+export default React.memo(JsonFormatter);

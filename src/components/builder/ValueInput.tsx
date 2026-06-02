@@ -66,30 +66,50 @@ function TagInput({ value, onChange }: { value: unknown; onChange: (v: string[])
 }
 
 function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange }: ValueInputProps) {
+  const [regexError, setRegexError] = useState<string | null>(null)
+  const [dateError, setDateError] = useState<string | null>(null)
+
   // No value needed for null-check operators
   if (operator && (NO_VALUE_OPERATORS as string[]).includes(operator)) return null
 
   // Between: two inputs side by side
   if (operator === 'between') {
+    const handleDateBlur = () => {
+      if (fieldType === 'date' && value && valueTo) {
+        if (new Date(value as string) > new Date(valueTo as string)) {
+          setDateError('Start date must be before or equal to end date')
+        } else {
+          setDateError(null)
+        }
+      }
+    }
+
     return (
-      <div className="flex items-center gap-2">
-        <input
-          type={fieldType === 'date' ? 'date' : 'number'}
-          value={value as string ?? ''}
-          onChange={(e) => onChange(e.target.value, valueTo)}
-          data-testid="value-input-from"
-          className={inputClass}
-          placeholder="From"
-        />
-        <span className="text-forge-ash text-sm shrink-0">and</span>
-        <input
-          type={fieldType === 'date' ? 'date' : 'number'}
-          value={valueTo as string ?? ''}
-          onChange={(e) => onChange(value, e.target.value)}
-          data-testid="value-input-to"
-          className={inputClass}
-          placeholder="To"
-        />
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-2">
+          <input
+            type={fieldType === 'date' ? 'date' : 'number'}
+            value={value as string ?? ''}
+            onChange={(e) => onChange(e.target.value, valueTo)}
+            onBlur={handleDateBlur}
+            data-testid="value-input-from"
+            className={inputClass}
+            placeholder="From"
+          />
+          <span className="text-forge-ash text-sm shrink-0">and</span>
+          <input
+            type={fieldType === 'date' ? 'date' : 'number'}
+            value={valueTo as string ?? ''}
+            onChange={(e) => onChange(value, e.target.value)}
+            onBlur={handleDateBlur}
+            data-testid="value-input-to"
+            className={inputClass}
+            placeholder="To"
+          />
+        </div>
+        {dateError && (
+          <p className="text-forge-danger text-[10px] font-mono">{dateError}</p>
+        )}
       </div>
     )
   }
@@ -106,17 +126,38 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
 
   // Type-aware inputs
   switch (fieldType) {
-    case 'string':
+    case 'string': {
+      const isRegex = operator === 'regex'
+      const handleRegexBlur = () => {
+        if (isRegex && value) {
+          try {
+            new RegExp(value as string)
+            setRegexError(null)
+          } catch {
+            setRegexError('Invalid regex pattern')
+          }
+        } else {
+          setRegexError(null)
+        }
+      }
+
       return (
-        <input
-          type="text"
-          value={value as string ?? ''}
-          onChange={(e) => onChange(e.target.value)}
-          data-testid="value-input-string"
-          className={inputClass}
-          placeholder="Enter value..."
-        />
+        <div className="flex flex-col gap-1">
+          <input
+            type="text"
+            value={value as string ?? ''}
+            onChange={(e) => onChange(e.target.value)}
+            onBlur={handleRegexBlur}
+            data-testid="value-input-string"
+            className={inputClass}
+            placeholder={isRegex ? "Enter regex..." : "Enter value..."}
+          />
+          {regexError && (
+            <p className="text-forge-danger text-[10px] font-mono">{regexError}</p>
+          )}
+        </div>
       )
+    }
 
     case 'number':
       return (

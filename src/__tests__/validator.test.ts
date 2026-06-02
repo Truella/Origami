@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { validateTree } from '@/lib/queryEngine/validator'
 import { createEmptyTree, updateRule, addGroup, addRule } from '@/lib/utils/nodeHelpers'
 import { usersSchema } from '@/lib/schemas/users.schema'
-import type { QueryTree } from '@/lib/queryEngine/types'
+import type { QueryTree, GroupNode } from '@/lib/queryEngine/types'
 
 describe('validateTree', () => {
   it('Empty group (no children) -> 1 error on that group\'s nodeId', () => {

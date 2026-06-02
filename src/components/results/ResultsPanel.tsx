@@ -23,7 +23,7 @@ export default function ResultsPanel() {
   const tree = useQueryStore((s) => s.tree);
   const validationErrors = useQueryStore((s) => s.validationErrors);
   const activeSchema = useSchemaStore((s) => s.activeSchema);
-  const { addToHistory, executeTrigger } = useUIStore();
+  const { addToHistory, executeTrigger, triggerExecute } = useUIStore();
 
   const sqlOutput = useMemo(() => generateSQL(tree, activeSchema), [tree, activeSchema]);
   const isTreeValid = validationErrors.length === 0 && !!sqlOutput;
@@ -51,7 +51,10 @@ export default function ResultsPanel() {
       resultCount: output.length,
       schemaKey: activeSchema,
     });
-  }, [isTreeValid, tree, activeSchema, addToHistory]);
+    
+    // Trigger pulse animation in preview
+    triggerExecute();
+  }, [isTreeValid, tree, activeSchema, addToHistory, triggerExecute]);
 
   // Handle keyboard shortcut trigger
   useEffect(() => {

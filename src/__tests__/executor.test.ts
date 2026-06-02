@@ -139,7 +139,7 @@ describe('executeQuery', () => {
       id: 'root',
       type: 'group',
       logic: 'AND',
-      children: [{ id: 'r1', type: 'rule', field: 'lastLogin', operator: 'isNull' }]
+      children: [{ id: 'r1', type: 'rule', field: 'lastLogin', operator: 'isNull', value: '' }]
     }
     const results = executeQuery(tree, testUsers)
     expect(results).toHaveLength(2) // Charlie (null), Grace (undefined)
@@ -151,7 +151,7 @@ describe('executeQuery', () => {
       id: 'root',
       type: 'group',
       logic: 'AND',
-      children: [{ id: 'r1', type: 'rule', field: 'lastLogin', operator: 'isNotNull' }]
+      children: [{ id: 'r1', type: 'rule', field: 'lastLogin', operator: 'isNotNull', value: '' }]
     }
     const results = executeQuery(tree, testUsers)
     expect(results).toHaveLength(8)

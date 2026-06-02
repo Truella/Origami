@@ -8,6 +8,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { motion, AnimatePresence } from "framer-motion";
 
 import type { GroupNode, QueryNode } from "@/lib/queryEngine/types";
 import { useQueryStore } from "@/store/queryStore";
@@ -114,9 +115,14 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
           onClick={handleToggleCollapse}
           aria-label={isCollapsed ? "Expand group" : "Collapse group"}
           data-testid="collapse-toggle"
-          className="text-forge-ash hover:text-forge-silver transition-colors text-sm w-4 shrink-0"
+          className="text-forge-ash hover:text-forge-silver transition-colors text-sm w-4 shrink-0 flex items-center justify-center"
         >
-          {isCollapsed ? "▶" : "▼"}
+          <motion.span
+            animate={{ rotate: isCollapsed ? -90 : 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            ▼
+          </motion.span>
         </button>
 
         {/* AND / OR toggle */}
@@ -189,7 +195,12 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
       )}
 
       {/* Children */}
-      {!isCollapsed && (
+      <motion.div
+        initial={false}
+        animate={{ height: isCollapsed ? 0 : "auto", opacity: isCollapsed ? 0 : 1 }}
+        transition={{ duration: 0.2, ease: "easeInOut" }}
+        style={{ overflow: "hidden" }}
+      >
         <div className="p-3 space-y-2" data-testid="group-children">
           <DndContext
             collisionDetection={closestCenter}
@@ -199,27 +210,32 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
               items={group.children.map((c) => c.id)}
               strategy={verticalListSortingStrategy}
             >
-              {group.children.map((child) =>
-                child.type === "rule" ? (
-                  <RuleRow
+              <AnimatePresence initial={false}>
+                {group.children.map((child) => (
+                  <motion.div
                     key={child.id}
-                    ruleId={child.id}
-                    groupId={groupId}
-                    isDraggable
-                  />
-                ) : (
-                  <ConditionGroup
-                    key={child.id}
-                    groupId={child.id}
-                    depth={depth + 1}
-                    isDraggable
-                  />
-                ),
-              )}
+                    initial={{ opacity: 0, x: -16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, height: 0, marginTop: 0, marginBottom: 0 }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
+                    layout
+                  >
+                    {child.type === "rule" ? (
+                      <RuleRow ruleId={child.id} groupId={groupId} isDraggable />
+                    ) : (
+                      <ConditionGroup
+                        groupId={child.id}
+                        depth={depth + 1}
+                        isDraggable
+                      />
+                    )}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </SortableContext>
           </DndContext>
         </div>
-      )}
+      </motion.div>
     </div>
   );
 }
