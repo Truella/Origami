@@ -9,6 +9,8 @@ import { SCHEMAS } from '@/lib/schemas'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Clock01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons'
 
+import { QueryNode, GroupNode } from '@/lib/queryEngine/types'
+
 function formatDate(iso: string) {
   const d = new Date(iso)
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) +
@@ -106,8 +108,15 @@ export default function HistoryPage() {
   )
 }
 
+function isGroupNode(node: QueryNode): node is GroupNode {
+  return node.type === 'group'
+}
+
 // Helper — count rule nodes in a tree
-function countRules(node: any): number {
+function countRules(node: QueryNode): number {
   if (node.type === 'rule') return 1
-  return (node.children ?? []).reduce((sum: number, child: any) => sum + countRules(child), 0)
+  if (isGroupNode(node)) {
+    return node.children.reduce((sum: number, child: QueryNode) => sum + countRules(child), 0)
+  }
+  return 0
 }

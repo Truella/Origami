@@ -52,8 +52,8 @@ export default function SchemaPage() {
       <div className="flex-1 overflow-auto px-6 py-4">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border">
-              <th className="text-left text-xs font-medium text-text-secondary uppercase tracking-wide pb-3 w-[25%]">Field</th>
+            <tr className="border-b border-border ">
+              <th className="text-left text-xs font-medium text-text-secondary uppercase tracking-wide pb-3 w-[25%] px-4">Field</th>
               <th className="text-left text-xs font-medium text-text-secondary uppercase tracking-wide pb-3 w-[15%]">Type</th>
               <th className="text-left text-xs font-medium text-text-secondary uppercase tracking-wide pb-3">Valid Operators</th>
             </tr>
@@ -64,7 +64,7 @@ export default function SchemaPage() {
                 key={fieldKey}
                 className={`border-b border-border-subtle ${i % 2 === 0 ? 'bg-surface' : 'bg-surface-elevated'}`}
               >
-                <td className="py-3 pr-4">
+                <td className="py-3 px-4">
                   <span className="font-mono text-xs text-text-primary">{fieldKey}</span>
                   {fieldDef.label && fieldDef.label !== fieldKey && (
                     <span className="ml-2 text-xs text-text-tertiary">{fieldDef.label}</span>

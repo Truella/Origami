@@ -4,7 +4,6 @@ export default function LandingFooter() {
 			<span className="text-xs text-text-tertiary">
 				Origami — Visual Query Builder
 			</span>
-			<span className="text-xs text-text-tertiary">Built with Next.js</span>
 		</footer>
 	);
 }

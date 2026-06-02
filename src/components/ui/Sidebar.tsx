@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useSyncExternalStore, useEffect } from 'react'
+import { useState, useRef, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
@@ -15,6 +15,7 @@ import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
   CodeIcon,
+  HelpCircleIcon,
 } from '@hugeicons/core-free-icons'
 import Link from 'next/link'
 
@@ -93,6 +94,7 @@ function SidebarItem({ icon: Icon, label, href, collapsed, isActive }: SidebarIt
 interface SidebarProps {
   isMobileOpen?: boolean
   onMobileClose?: () => void
+  onOpenShortcuts?: () => void
 }
 
 function useIsMounted() {
@@ -103,7 +105,7 @@ function useIsMounted() {
   )
 }
 
-export default function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps) {
+export default function Sidebar({ isMobileOpen = false, onMobileClose, onOpenShortcuts }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false)
   const { theme, setTheme } = useTheme()
   const mounted = useIsMounted()
@@ -182,6 +184,18 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
               isActive={pathname === item.href}
             />
           ))}
+          {/* Shortcuts button */}
+          <button
+            onClick={onOpenShortcuts}
+            className={`flex items-center transition-colors cursor-pointer w-full ${
+              isCollapsed
+                ? "justify-center py-3 hover:bg-surface-elevated"
+                : "gap-3 px-3 py-4 text-sm hover:bg-surface-elevated"
+            } text-text-secondary hover:text-text-primary`}
+          >
+            <HugeiconsIcon icon={HelpCircleIcon} size={isCollapsed ? 24 : 20} strokeWidth={1.5} color="currentColor" />
+            {!isCollapsed && <span>Shortcuts</span>}
+          </button>
         </nav>
 
         {/* Bottom: theme toggle */}

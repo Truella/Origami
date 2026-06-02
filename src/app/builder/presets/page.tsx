@@ -4,8 +4,6 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import SubPageHeader from '@/components/builder/SubPageHeader'
 import { useUIStore } from '@/store/uiStore'
-import { useQueryStore } from '@/store/queryStore'
-import { useSchemaStore } from '@/store/schemaStore'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { BookmarkIcon, Delete02Icon, ArrowRight01Icon, PlusSignIcon } from '@hugeicons/core-free-icons'
 
