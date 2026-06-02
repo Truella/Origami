@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { nanoid } from "nanoid";
-import type { QueryTree, SchemaKey } from "@/lib/queryEngine/types";
+import type { QueryTree, SchemaKey, Row } from "@/lib/queryEngine/types";
 import { useQueryStore } from "./queryStore";
 import { useSchemaStore } from "./schemaStore";
 import { SCHEMAS } from "@/lib/schemas";
@@ -21,12 +21,21 @@ export interface Preset {
   createdAt: string;
 }
 
+export interface ExecutionResult {
+  rows: Row[];
+  resultCount: number;
+  schemaKey: SchemaKey;
+  executedAt: string;
+}
+
 interface UIStore {
   history: HistoryEntry[];
   presets: Preset[];
   executeTrigger: number;
   copyTrigger: number;
   savePresetTrigger: number;
+  executionResult: ExecutionResult | null;
+  isExecuting: boolean;
   addToHistory: (entry: Omit<HistoryEntry, "id" | "timestamp">) => void;
   loadFromHistory: (entryId: string) => void;
   clearHistory: () => void;
@@ -37,6 +46,9 @@ interface UIStore {
   triggerCopy: () => void;
   triggerSavePreset: () => void;
   markExecuted: () => void;
+  setExecutionResult: (result: ExecutionResult | null) => void;
+  setIsExecuting: (val: boolean) => void;
+  clearResults: () => void;
   lastExecutedAt: number;
 }
 
@@ -72,6 +84,8 @@ export const useUIStore = create<UIStore>()((set, get) => ({
   copyTrigger: 0,
   savePresetTrigger: 0,
   lastExecutedAt: 0,
+  executionResult: null,
+  isExecuting: false,
 
   addToHistory: (entry) => {
     const newEntry: HistoryEntry = {
@@ -145,4 +159,7 @@ export const useUIStore = create<UIStore>()((set, get) => ({
   triggerCopy: () => set((s) => ({ copyTrigger: s.copyTrigger + 1 })),
   triggerSavePreset: () => set((s) => ({ savePresetTrigger: s.savePresetTrigger + 1 })),
   markExecuted: () => set({ lastExecutedAt: Date.now() }),
+  setExecutionResult: (result) => set({ executionResult: result }),
+  setIsExecuting: (val) => set({ isExecuting: val }),
+  clearResults: () => set({ executionResult: null }),
 }));

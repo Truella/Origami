@@ -16,9 +16,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { PlayIcon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 
 export default function ResultsPanel() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [results, setResults] = useState<Row[] | null>(null);
-  const [hasExecuted, setHasExecuted] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [sortColumn, setSortColumn] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(null);
@@ -31,25 +28,43 @@ export default function ResultsPanel() {
   const executeTrigger = useUIStore((s) => s.executeTrigger);
   const addToHistory = useUIStore((s) => s.addToHistory);
   const markExecuted = useUIStore((s) => s.markExecuted);
+  const executionResult = useUIStore(s => s.executionResult);
+  const isExecuting = useUIStore(s => s.isExecuting);
+  const setExecutionResult = useUIStore(s => s.setExecutionResult);
+  const setIsExecuting = useUIStore(s => s.setIsExecuting);
+  const clearResults = useUIStore(s => s.clearResults);
   
   const lastProcessedTrigger = useRef(0);
 
+  // Reset pagination/sort when results are cleared
+  useEffect(() => {
+    if (!executionResult) {
+      setCurrentPage(1);
+      setSortColumn(null);
+      setSortDirection(null);
+    }
+  }, [executionResult]);
+  
   const sqlOutput = useMemo(() => generateSQL(tree, activeSchema), [tree, activeSchema]);
   const isTreeValid = validationErrors.length === 0 && !!sqlOutput;
 
   const handleExecute = useCallback(async () => {
     if (!isTreeValid) return;
 
-    setIsLoading(true);
+    setIsExecuting(true);
     // Simulated async delay
     await new Promise((resolve) => setTimeout(resolve, 400));
 
     const dataset = DATASETS[activeSchema];
     const output = executeQuery(tree, dataset);
 
-    setResults(output);
-    setIsLoading(false);
-    setHasExecuted(true);
+    setExecutionResult({
+      rows: output,
+      resultCount: output.length,
+      schemaKey: activeSchema,
+      executedAt: new Date().toISOString(),
+    });
+    setIsExecuting(false);
     setCurrentPage(1);
     setSortColumn(null);
     setSortDirection(null);
@@ -63,17 +78,17 @@ export default function ResultsPanel() {
     
     // Trigger pulse animation in preview
     markExecuted();
-  }, [isTreeValid, tree, activeSchema, addToHistory, markExecuted]);
+  }, [isTreeValid, tree, activeSchema, addToHistory, markExecuted, setExecutionResult, setIsExecuting]);
 
   // Handle keyboard shortcut trigger
   useEffect(() => {
-    if (executeTrigger > lastProcessedTrigger.current && isTreeValid && !isLoading) {
+    if (executeTrigger > lastProcessedTrigger.current && isTreeValid && !isExecuting) {
       lastProcessedTrigger.current = executeTrigger;
       // Use a small timeout to escape the current render cycle
       const timer = setTimeout(() => handleExecute(), 0);
       return () => clearTimeout(timer);
     }
-  }, [executeTrigger, isTreeValid, isLoading, handleExecute]);
+  }, [executeTrigger, isTreeValid, isExecuting, handleExecute]);
 
   const handleSortChange = useCallback(
     (column: string | null, direction: "asc" | "desc" | null) => {
@@ -85,7 +100,8 @@ export default function ResultsPanel() {
   );
 
   const sortedResults = useMemo(() => {
-    if (!results) return [];
+    if (!executionResult) return [];
+    const results = executionResult.rows;
     if (!sortColumn || !sortDirection) return results;
 
     const schema = SCHEMAS[activeSchema];
@@ -112,13 +128,16 @@ export default function ResultsPanel() {
 
       return sortDirection === "asc" ? comparison : -comparison;
     });
-  }, [results, sortColumn, sortDirection, activeSchema]);
+  }, [executionResult, sortColumn, sortDirection, activeSchema]);
 
   const pagedRows = useMemo(() => {
     return sortedResults.slice((currentPage - 1) * 10, currentPage * 10);
   }, [sortedResults, currentPage]);
 
   const totalPages = Math.ceil(sortedResults.length / 10);
+  
+  const hasExecuted = !!executionResult;
+  const results = executionResult?.rows ?? null;
 
   return (
     <div className="h-full flex flex-col">
@@ -126,7 +145,7 @@ export default function ResultsPanel() {
       <div className="flex items-center justify-between px-4 h-10 border-b border-border shrink-0 bg-surface">
         <div className="flex items-center gap-4">
           <span className="text-xs font-medium text-text-secondary">Results</span>
-          {hasExecuted && results !== null && !isLoading && (
+          {hasExecuted && results !== null && !isExecuting && (
             <span className={results.length === 0 ? "text-xs text-text-secondary" : "text-xs text-success font-medium"}>
               {results.length} results
             </span>
@@ -135,25 +154,25 @@ export default function ResultsPanel() {
 
         <button
           onClick={handleExecute}
-          disabled={!isTreeValid || isLoading}
+          disabled={!isTreeValid || isExecuting}
           className={
-            isTreeValid && !isLoading
+            isTreeValid && !isExecuting
               ? "bg-accent text-accent-foreground text-sm font-medium px-4 py-1.5 rounded-md hover:opacity-90 transition-opacity flex items-center gap-2"
               : "bg-surface-elevated text-text-tertiary text-sm px-4 py-1.5 rounded-md cursor-not-allowed flex items-center gap-2"
           }
         >
-          {isLoading ? (
+          {isExecuting ? (
             <div className="w-4 h-4 rounded-full border-2 border-border border-t-text-secondary animate-spin" />
           ) : (
             <HugeiconsIcon icon={PlayIcon} size={14} strokeWidth={2} />
           )}
-          {isLoading ? "Executing..." : "Execute Query"}
+          {isExecuting ? "Executing..." : "Execute Query"}
         </button>
       </div>
 
       {/* Content Area */}
       <div className="flex-1 overflow-auto flex flex-col">
-        {isLoading ? (
+        {isExecuting ? (
           <div className="h-full flex flex-col items-center justify-center gap-3">
             <div className="w-8 h-8 border-4 border-border border-t-text-secondary rounded-full animate-spin" />
             <span className="text-text-tertiary text-sm animate-pulse">Running query...</span>
