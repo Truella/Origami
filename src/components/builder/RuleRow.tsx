@@ -3,6 +3,8 @@
 import React from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { DragDropVerticalIcon, Delete02Icon, AlertCircleIcon } from '@hugeicons/core-free-icons'
 
 import type { RuleNode } from '@/lib/queryEngine/types'
 import { SCHEMAS } from '@/lib/schemas'
@@ -79,9 +81,9 @@ function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
         <span
           {...attributes}
           {...listeners}
-          className="text-forge-ash opacity-0 group-hover:opacity-100 transition-opacity cursor-grab select-none text-base active:cursor-grabbing"
+          className="text-text-tertiary opacity-0 group-hover:opacity-100 transition-opacity cursor-grab select-none flex items-center"
         >
-          ⠿
+          <HugeiconsIcon icon={DragDropVerticalIcon} size={16} strokeWidth={1.5} />
         </span>
 
         <FieldSelector
@@ -111,14 +113,17 @@ function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
           onClick={() => removeNode(ruleId)}
           aria-label="Remove rule"
           data-testid="remove-rule"
-          className="opacity-0 group-hover:opacity-100 transition-opacity text-forge-ash hover:text-forge-danger text-lg leading-none shrink-0"
+          className="opacity-0 group-hover:opacity-100 transition-opacity text-text-tertiary hover:text-danger shrink-0"
         >
-          ×
+          <HugeiconsIcon icon={Delete02Icon} size={16} strokeWidth={1.5} />
         </button>
       </div>
 
       {error && (
-        <p className="text-forge-danger text-xs font-mono pl-6">{error.message}</p>
+        <div className="text-xs text-danger mt-1 flex items-center gap-1 pl-6">
+          <HugeiconsIcon icon={AlertCircleIcon} size={12} strokeWidth={1.5} />
+          {error.message}
+        </div>
       )}
     </div>
   )

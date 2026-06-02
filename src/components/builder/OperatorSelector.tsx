@@ -24,7 +24,7 @@ function OperatorSelector({ value, fieldType, onChange }: OperatorSelectorProps)
       onChange={handleChange}
       disabled={fieldType === null}
       data-testid="operator-selector"
-      className="bg-forge-plate border border-forge-rim text-forge-silver rounded px-3 py-1.5 text-sm font-mono focus:border-forge-ember focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
+      className="bg-surface-elevated border border-border text-text-primary rounded-md px-3 py-1.5 text-sm focus:border-text-secondary focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed w-full"
     >
       <option value="">{fieldType === null ? 'Select field first' : 'Select operator...'}</option>
       {operators.map((op) => (

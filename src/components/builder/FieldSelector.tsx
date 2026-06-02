@@ -25,7 +25,7 @@ function FieldSelector({ value, onChange, schemaKey }: FieldSelectorProps) {
       value={value}
       onChange={handleChange}
       data-testid="field-selector"
-      className="bg-forge-plate border border-forge-rim text-forge-silver rounded px-3 py-1.5 text-sm font-mono focus:border-forge-ember focus:outline-none"
+      className="bg-surface-elevated border border-border text-text-primary rounded-md px-3 py-1.5 text-sm focus:border-text-secondary focus:outline-none w-full"
     >
       <option value="">Select field...</option>
       {Object.entries(schema).map(([key, fieldSchema]) => (

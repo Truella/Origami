@@ -1,6 +1,8 @@
 'use client'
 
 import React, { useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { AlertCircleIcon } from '@hugeicons/core-free-icons'
 
 import type { FieldSchema, FieldType, Operator } from '@/lib/queryEngine/types'
 import { NO_VALUE_OPERATORS } from '@/lib/utils/operators'
@@ -15,10 +17,10 @@ interface ValueInputProps {
 }
 
 const inputClass =
-  'bg-forge-plate border border-forge-rim text-forge-silver rounded px-3 py-1.5 text-sm font-mono focus:border-forge-ember focus:outline-none w-full'
+  'bg-surface-elevated border border-border text-text-primary rounded-md px-3 py-1.5 text-sm focus:border-text-secondary focus:outline-none w-full'
 
 const disabledInputClass =
-  'bg-forge-plate border border-forge-rim text-forge-ash rounded px-3 py-1.5 text-sm font-mono opacity-40 cursor-not-allowed w-full'
+  'bg-surface-elevated border border-border text-text-tertiary rounded-md px-3 py-1.5 text-sm opacity-40 cursor-not-allowed w-full'
 
 // Tag input for inArray operator
 function TagInput({ value, onChange }: { value: unknown; onChange: (v: string[]) => void }) {
@@ -45,11 +47,11 @@ function TagInput({ value, onChange }: { value: unknown; onChange: (v: string[])
   }
 
   return (
-    <div className="flex flex-wrap gap-1.5 items-center bg-forge-plate border border-forge-rim rounded px-2 py-1.5 focus-within:border-forge-ember min-w-[180px]">
+    <div className="flex flex-wrap gap-1.5 items-center bg-surface-elevated border border-border rounded-md px-2 py-1.5 focus-within:border-text-secondary min-w-[180px]">
       {tags.map((tag, i) => (
-        <span key={i} className="flex items-center gap-1 bg-forge-rim text-forge-silver text-xs font-mono rounded px-2 py-0.5">
+        <span key={i} className="flex items-center gap-1 bg-surface border border-border text-text-secondary text-xs rounded px-2 py-0.5">
           {tag}
-          <button type="button" onClick={() => removeTag(i)} className="text-forge-ash hover:text-forge-danger leading-none">×</button>
+          <button type="button" onClick={() => removeTag(i)} className="text-text-tertiary hover:text-danger leading-none">×</button>
         </span>
       ))}
       <input
@@ -59,7 +61,7 @@ function TagInput({ value, onChange }: { value: unknown; onChange: (v: string[])
         onKeyDown={handleKeyDown}
         onBlur={() => { if (input) addTag(input) }}
         placeholder="Type and press Enter..."
-        className="bg-transparent text-forge-silver text-sm font-mono focus:outline-none flex-1 min-w-[120px] placeholder:text-forge-ash"
+        className="bg-transparent text-text-primary text-sm focus:outline-none flex-1 min-w-[120px] placeholder:text-text-tertiary"
       />
     </div>
   )
@@ -96,7 +98,7 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
             className={inputClass}
             placeholder="From"
           />
-          <span className="text-forge-ash text-sm shrink-0">and</span>
+          <span className="text-text-tertiary text-sm shrink-0">and</span>
           <input
             type={fieldType === 'date' ? 'date' : 'number'}
             value={valueTo as string ?? ''}
@@ -108,7 +110,10 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
           />
         </div>
         {dateError && (
-          <p className="text-forge-danger text-[10px] font-mono">{dateError}</p>
+          <p className="text-xs text-danger mt-1 flex items-center gap-1">
+            <HugeiconsIcon icon={AlertCircleIcon} size={12} strokeWidth={1.5} />
+            {dateError}
+          </p>
         )}
       </div>
     )
@@ -153,7 +158,10 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
             placeholder={isRegex ? "Enter regex..." : "Enter value..."}
           />
           {regexError && (
-            <p className="text-forge-danger text-[10px] font-mono">{regexError}</p>
+            <p className="text-xs text-danger mt-1 flex items-center gap-1">
+              <HugeiconsIcon icon={AlertCircleIcon} size={12} strokeWidth={1.5} />
+              {regexError}
+            </p>
           )}
         </div>
       )
@@ -203,19 +211,20 @@ function ValueInput({ fieldType, operator, value, valueTo, fieldSchema, onChange
       return (
         <div className="flex items-center gap-4" data-testid="value-input-boolean">
           {(['true', 'false'] as const).map((opt) => (
-            <label key={opt} className="flex items-center gap-1.5 text-forge-silver text-sm font-mono cursor-pointer">
+            <label key={opt} className="flex items-center gap-1.5 text-text-secondary text-sm font-medium cursor-pointer">
               <input
                 type="radio"
                 value={opt}
                 checked={String(value) === opt}
                 onChange={() => onChange(opt === 'true')}
-                className="accent-forge-ember"
+                className="accent-accent"
               />
               {opt === 'true' ? 'True' : 'False'}
             </label>
           ))}
         </div>
       )
+
 
     default:
       return null
