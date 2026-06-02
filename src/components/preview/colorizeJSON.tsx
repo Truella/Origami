@@ -17,17 +17,18 @@ export function colorizeJSON(json: string): ReactNode {
     let className = "";
     if (/^"/.test(match)) {
       if (/:$/.test(match)) {
-        className = "text-forge-ember"; // Keys
+        className = "text-success"; // Keys
       } else {
-        className = "text-forge-safe"; // Strings
+        className = "text-text-secondary"; // Strings
       }
     } else if (/true|false|null/.test(match)) {
-      className = "text-forge-ash"; // Booleans/null
+      className = "text-text-tertiary"; // Booleans/null
     } else if (/[0-9]/.test(match)) {
-      className = "text-forge-spark"; // Numbers
+      className = "text-text-primary"; // Numbers
     } else if (/[{}[\]:,]/.test(match)) {
-      className = "text-forge-rim"; // Punctuation
+      className = "text-border"; // Punctuation
     }
+
 
     tokens.push(
       <span key={offset} className={className}>

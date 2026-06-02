@@ -12,6 +12,9 @@ import ResultsTable from "./ResultsTable";
 import EmptyState from "./EmptyState";
 import { SCHEMAS } from "@/lib/schemas";
 
+import { HugeiconsIcon } from "@hugeicons/react";
+import { PlayIcon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+
 export default function ResultsPanel() {
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<Row[] | null>(null);
@@ -112,11 +115,11 @@ export default function ResultsPanel() {
   return (
     <div className="h-full flex flex-col">
       {/* Header bar */}
-      <div className="h-10 bg-forge-steel border-b border-forge-rim flex items-center justify-between px-4 shrink-0">
+      <div className="flex items-center justify-between px-4 h-10 border-b border-border shrink-0">
         <div className="flex items-center gap-4">
-          <span className="text-forge-silver text-sm font-medium">Results</span>
+          <span className="text-xs font-medium text-text-secondary">Results</span>
           {hasExecuted && results !== null && !isLoading && (
-            <span className="text-forge-spark text-sm font-mono">
+            <span className={results.length === 0 ? "text-xs text-text-secondary" : "text-xs text-success font-medium"}>
               {results.length} results
             </span>
           )}
@@ -125,27 +128,27 @@ export default function ResultsPanel() {
         <button
           onClick={handleExecute}
           disabled={!isTreeValid || isLoading}
-          className={`px-3 py-1 rounded text-xs font-mono transition-colors flex items-center gap-1.5 ${
+          className={
             isTreeValid && !isLoading
-              ? "bg-forge-ember text-white hover:bg-forge-spark"
-              : "bg-forge-plate text-forge-ash cursor-not-allowed"
-          }`}
+              ? "bg-accent text-accent-foreground text-sm font-medium px-4 py-1.5 rounded-md hover:opacity-90 transition-opacity flex items-center gap-2"
+              : "bg-surface-elevated text-text-tertiary text-sm px-4 py-1.5 rounded-md cursor-not-allowed flex items-center gap-2"
+          }
         >
           {isLoading ? (
-            <div className="w-3 h-3 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+            <div className="w-4 h-4 rounded-full border-2 border-border border-t-text-secondary animate-spin" />
           ) : (
-            "▶"
+            <HugeiconsIcon icon={PlayIcon} size={14} strokeWidth={2} />
           )}
           {isLoading ? "Executing..." : "Execute Query"}
         </button>
       </div>
 
       {/* Content Area */}
-      <div className="flex-1 overflow-auto p-4 flex flex-col">
+      <div className="flex-1 overflow-auto flex flex-col">
         {isLoading ? (
           <div className="h-full flex flex-col items-center justify-center gap-3">
-            <div className="w-8 h-8 border-4 border-forge-ember/20 border-t-forge-ember rounded-full animate-spin" />
-            <span className="text-forge-ash text-sm animate-pulse">Running query...</span>
+            <div className="w-8 h-8 border-4 border-border border-t-text-secondary rounded-full animate-spin" />
+            <span className="text-text-tertiary text-sm animate-pulse">Running query...</span>
           </div>
         ) : !hasExecuted ? (
           <EmptyState variant="idle" />
@@ -162,23 +165,33 @@ export default function ResultsPanel() {
             </div>
 
             {results.length > 10 && (
-              <div className="mt-4 pt-4 border-t border-forge-rim flex items-center justify-center gap-6">
+              <div className="flex items-center justify-between px-4 py-3 border-t border-border text-xs text-text-secondary">
                 <button
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="text-forge-silver hover:text-forge-ember disabled:text-forge-ash disabled:cursor-not-allowed transition-colors text-sm font-mono"
+                  className={
+                    currentPage === 1
+                      ? "text-text-tertiary cursor-not-allowed flex items-center gap-1"
+                      : "text-text-secondary hover:text-text-primary transition-colors flex items-center gap-1"
+                  }
                 >
-                  ← Prev
+                  <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={1.5} />
+                  Prev
                 </button>
-                <span className="font-mono text-forge-ash text-sm">
+                <span className="font-medium">
                   Page {currentPage} of {totalPages}
                 </span>
                 <button
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}
-                  className="text-forge-silver hover:text-forge-ember disabled:text-forge-ash disabled:cursor-not-allowed transition-colors text-sm font-mono"
+                  className={
+                    currentPage === totalPages
+                      ? "text-text-tertiary cursor-not-allowed flex items-center gap-1"
+                      : "text-text-secondary hover:text-text-primary transition-colors flex items-center gap-1"
+                  }
                 >
-                  Next →
+                  Next
+                  <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={1.5} />
                 </button>
               </div>
             )}
@@ -190,3 +203,4 @@ export default function ResultsPanel() {
     </div>
   );
 }
+

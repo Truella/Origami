@@ -28,11 +28,10 @@ export default function QueryBuilder() {
   }, [importErrorMessage]);
 
   const handleSchemaChange = useCallback(
-    (e: React.ChangeEvent<HTMLSelectElement>) => {
-      const newKey = e.target.value as SchemaKey;
-      setActiveSchema(newKey);
+    (schemaKey: SchemaKey) => {
+      setActiveSchema(schemaKey);
       resetTree();
-      revalidate(SCHEMAS[newKey]);
+      revalidate(SCHEMAS[schemaKey]);
     },
     [setActiveSchema, resetTree, revalidate],
   );
@@ -92,20 +91,26 @@ export default function QueryBuilder() {
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="flex items-center justify-between bg-forge-steel border border-forge-rim p-2 rounded-lg gap-2 flex-wrap">
+      <div className="flex items-center justify-between bg-surface border border-border p-3 rounded-lg gap-3 flex-wrap">
         <div className="flex items-center gap-3">
-          <select
-            value={activeSchema}
-            onChange={handleSchemaChange}
-            data-testid="schema-selector"
-            className="bg-forge-plate border border-forge-rim text-forge-silver text-sm rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-forge-ember"
-          >
-            <option value="users">Users</option>
-            <option value="orders">Orders</option>
-            <option value="products">Products</option>
-          </select>
+          {/* Schema pill tabs */}
+          <div className="flex items-center gap-2">
+            {(Object.keys(SCHEMAS) as SchemaKey[]).map((key) => (
+              <button
+                key={key}
+                onClick={() => handleSchemaChange(key)}
+                className={`text-xs font-medium px-3 py-1.5 rounded-md transition-colors ${
+                  activeSchema === key
+                    ? 'bg-accent text-accent-foreground'
+                    : 'text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                {key.charAt(0).toUpperCase() + key.slice(1)}
+              </button>
+            ))}
+          </div>
 
-          <span className="px-2 py-0.5 bg-forge-plate border border-forge-rim rounded text-forge-ember text-xs font-mono uppercase">
+          <span className="px-2 py-0.5 bg-surface-elevated border border-border rounded text-text-secondary text-xs">
             {activeSchema}
           </span>
         </div>
@@ -114,7 +119,7 @@ export default function QueryBuilder() {
           <button
             type="button"
             onClick={handleExport}
-            className="px-3 py-1 bg-forge-plate hover:bg-forge-rim border border-forge-rim text-forge-silver text-xs rounded transition-colors"
+            className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors"
           >
             Export JSON
           </button>
@@ -122,7 +127,7 @@ export default function QueryBuilder() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="px-3 py-1 bg-forge-plate hover:bg-forge-rim border border-forge-rim text-forge-silver text-xs rounded transition-colors"
+            className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors"
           >
             Import JSON
           </button>
@@ -137,7 +142,7 @@ export default function QueryBuilder() {
           <button
             type="button"
             onClick={handleReset}
-            className="px-3 py-1 bg-forge-plate hover:bg-forge-rim border border-forge-rim text-forge-silver text-xs rounded transition-colors"
+            className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors"
           >
             Reset Query
           </button>
@@ -146,13 +151,13 @@ export default function QueryBuilder() {
 
       {/* Error Message */}
       {importErrorMessage && (
-        <div className="px-4 py-2 bg-forge-danger/10 border border-forge-danger text-forge-danger text-xs font-mono rounded animate-in fade-in slide-in-from-top-1 duration-200">
+        <div className="px-4 py-2 bg-danger-subtle border border-danger text-danger text-xs rounded animate-in fade-in slide-in-from-top-1 duration-200">
           Import Error: {importErrorMessage}
         </div>
       )}
 
       {/* Builder Root */}
-      <div className="bg-forge-void rounded-lg">
+      <div className="bg-surface rounded-lg">
         <ConditionGroup groupId={tree.id} depth={0} />
       </div>
 

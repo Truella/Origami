@@ -9,6 +9,15 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { motion, AnimatePresence } from "framer-motion";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  DragDropVerticalIcon,
+  ArrowDown01Icon,
+  ArrowUp01Icon,
+  PlusSignIcon,
+  Delete02Icon,
+  AlertCircleIcon,
+} from "@hugeicons/core-free-icons";
 
 import type { GroupNode, QueryNode } from "@/lib/queryEngine/types";
 import { useQueryStore } from "@/store/queryStore";
@@ -52,7 +61,6 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
     opacity: isDragging ? 0.5 : 1,
     position: (isDragging ? "relative" : undefined) as React.CSSProperties["position"],
     zIndex: isDragging ? 10 : 1,
-    marginLeft: depth * 16,
   };
 
   const handleToggleCollapse = useCallback(() => setIsCollapsed((v) => !v), []);
@@ -94,18 +102,18 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
       ref={setNodeRef}
       style={style}
       data-testid="condition-group"
-      className="border border-forge-rim rounded-lg bg-forge-void"
+      className={`border border-border rounded-lg bg-surface ${depth > 0 ? 'ml-4' : ''}`}
     >
       {/* Group header */}
-      <div className="flex items-center gap-2 p-3 bg-forge-plate rounded-t-lg flex-wrap group">
+      <div className="flex items-center gap-2 p-3 border-b border-border-subtle flex-wrap group">
         {/* Drag handle for nested groups */}
         {depth > 0 && (
           <span
             {...attributes}
             {...listeners}
-            className="text-forge-ash opacity-0 group-hover:opacity-100 transition-opacity cursor-grab select-none text-base active:cursor-grabbing"
+            className="text-text-tertiary opacity-0 group-hover:opacity-100 transition-opacity cursor-grab select-none flex items-center justify-center"
           >
-            ⠿
+            <HugeiconsIcon icon={DragDropVerticalIcon} size={16} strokeWidth={1.5} />
           </span>
         )}
 
@@ -115,26 +123,26 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
           onClick={handleToggleCollapse}
           aria-label={isCollapsed ? "Expand group" : "Collapse group"}
           data-testid="collapse-toggle"
-          className="text-forge-ash hover:text-forge-silver transition-colors text-sm w-4 shrink-0 flex items-center justify-center"
+          className="text-text-tertiary hover:text-text-primary transition-colors text-sm w-4 shrink-0 flex items-center justify-center"
         >
           <motion.span
             animate={{ rotate: isCollapsed ? -90 : 0 }}
             transition={{ duration: 0.2 }}
           >
-            ▼
+            <HugeiconsIcon icon={isCollapsed ? ArrowUp01Icon : ArrowDown01Icon} size={16} strokeWidth={1.5} />
           </motion.span>
         </button>
 
-        {/* AND / OR toggle */}
-        <div className="flex rounded overflow-hidden border border-forge-rim">
+        {/* AND / OR toggle pills */}
+        <div className="flex gap-1">
           <button
             type="button"
             onClick={handleSetAnd}
             data-testid="logic-and"
-            className={`px-3 py-1 text-xs font-mono transition-colors ${
+            className={`px-3 py-1 text-xs font-medium rounded-full transition-colors ${
               group.logic === "AND"
-                ? "bg-forge-ember text-forge-void"
-                : "bg-forge-steel text-forge-ash hover:text-forge-silver"
+                ? "bg-accent text-accent-foreground"
+                : "bg-transparent text-text-tertiary hover:text-text-secondary"
             }`}
           >
             AND
@@ -143,10 +151,10 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
             type="button"
             onClick={handleSetOr}
             data-testid="logic-or"
-            className={`px-3 py-1 text-xs font-mono transition-colors ${
+            className={`px-3 py-1 text-xs font-medium rounded-full transition-colors ${
               group.logic === "OR"
-                ? "bg-forge-ember text-forge-void"
-                : "bg-forge-steel text-forge-ash hover:text-forge-silver"
+                ? "bg-accent text-accent-foreground"
+                : "bg-transparent text-text-tertiary hover:text-text-secondary"
             }`}
           >
             OR
@@ -158,9 +166,10 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
           type="button"
           onClick={handleAddRule}
           data-testid="add-rule"
-          className="px-2 py-1 text-xs font-mono text-forge-ash hover:text-forge-silver border border-forge-rim rounded transition-colors"
+          className="bg-transparent border border-border text-text-secondary text-sm px-3 py-1.5 rounded-md hover:border-text-secondary hover:text-text-primary transition-colors flex items-center gap-1"
         >
-          + Rule
+          <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={1.5} />
+          Rule
         </button>
 
         {/* Add Group */}
@@ -168,9 +177,14 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
           type="button"
           onClick={handleAddGroup}
           data-testid="add-group"
-          className="px-2 py-1 text-xs font-mono text-forge-ash hover:text-forge-silver border border-forge-rim rounded transition-colors"
+          className={
+            depth === 0
+              ? "bg-accent text-accent-foreground text-sm font-medium px-3 py-1.5 rounded-md hover:opacity-90 transition-opacity flex items-center gap-1"
+              : "bg-transparent border border-border text-text-secondary text-sm px-3 py-1.5 rounded-md hover:border-text-secondary hover:text-text-primary transition-colors flex items-center gap-1"
+          }
         >
-          + Group
+          <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={1.5} />
+          Group
         </button>
 
         {/* Remove Group — hidden at root */}
@@ -180,19 +194,21 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
             onClick={handleRemove}
             aria-label="Remove group"
             data-testid="remove-group"
-            className="ml-auto text-forge-ash hover:text-forge-danger transition-colors text-sm"
+            className="ml-auto text-text-tertiary hover:text-danger transition-colors"
           >
-            ×
+            <HugeiconsIcon icon={Delete02Icon} size={16} strokeWidth={1.5} />
           </button>
         )}
       </div>
 
       {/* Group error */}
       {error && (
-        <p className="text-forge-danger text-xs font-mono px-3 py-1 bg-forge-plate border-t border-forge-rim">
+        <div className="text-xs text-danger mt-1 flex items-center gap-1 px-3 py-1">
+          <HugeiconsIcon icon={AlertCircleIcon} size={12} strokeWidth={1.5} />
           {error.message}
-        </p>
+        </div>
       )}
+
 
       {/* Children */}
       <motion.div
