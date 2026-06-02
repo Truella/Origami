@@ -1,6 +1,15 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  PlayIcon,
+  BookmarkIcon,
+  Copy01Icon,
+  HelpCircleIcon,
+  Cancel01Icon,
+  PanelLeftOpen,
+} from "@hugeicons/core-free-icons";
 
 interface ShortcutsModalProps {
   isOpen: boolean;
@@ -8,11 +17,11 @@ interface ShortcutsModalProps {
 }
 
 const SHORTCUTS = [
-  { keys: ["Ctrl", "Enter"], description: "Execute Query" },
-  { keys: ["Ctrl", "S"], description: "Save Preset" },
-  { keys: ["Ctrl", "Shift", "C"], description: "Copy Query Preview" },
-  { keys: ["?"], description: "Show Shortcuts" },
-  { keys: ["Esc"], description: "Close Modal" },
+  { keys: ["Ctrl", "Enter"], description: "Execute Query", icon: PlayIcon },
+  { keys: ["Ctrl", "S"], description: "Save Preset", icon: BookmarkIcon },
+  { keys: ["Ctrl", "J"], description: "Open and close query panel", icon: PanelLeftOpen },
+  { keys: ["Ctrl", "Shift", "C"], description: "Copy Query Preview", icon: Copy01Icon },
+  { keys: ["?"], description: "Show Shortcuts", icon: HelpCircleIcon },
 ];
 
 export default function ShortcutsModal({ isOpen, onClose }: ShortcutsModalProps) {
@@ -29,55 +38,55 @@ export default function ShortcutsModal({ isOpen, onClose }: ShortcutsModalProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-forge-void/80 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="bg-forge-steel border border-forge-rim rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200"
+        className="bg-surface border border-border rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between p-4 border-b border-forge-rim bg-forge-plate">
-          <h2 className="text-forge-ember font-display text-lg uppercase tracking-tight">
+        <div className="flex items-center justify-between p-4 border-b border-border bg-surface-elevated">
+          <h2 className="text-text-primary font-semibold text-lg tracking-tight">
             Keyboard Shortcuts
           </h2>
           <button
             onClick={onClose}
-            className="text-forge-ash hover:text-forge-silver transition-colors"
+            className="text-text-tertiary hover:text-text-primary transition-colors cursor-pointer"
           >
-            ×
+            <HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={1.5} />
           </button>
         </div>
 
-        <div className="p-6 space-y-4">
-          <table className="w-full">
-            <tbody className="divide-y divide-forge-rim">
-              {SHORTCUTS.map((s, i) => (
-                <tr key={i} className="group">
-                  <td className="py-3 pr-4">
-                    <div className="flex gap-1">
-                      {s.keys.map((k) => (
-                        <kbd
-                          key={k}
-                          className="px-1.5 py-0.5 min-w-[20px] text-center bg-forge-plate border border-forge-rim rounded text-[10px] font-mono text-forge-ember"
-                        >
-                          {k}
-                        </kbd>
-                      ))}
-                    </div>
-                  </td>
-                  <td className="py-3 text-sm text-forge-silver font-mono">
-                    {s.description}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="p-6">
+          <div className="space-y-4">
+            {SHORTCUTS.map((s, i) => (
+              <div key={i} className="flex items-center justify-between group">
+                <div className="flex items-center gap-3">
+                  <HugeiconsIcon icon={s.icon} size={18} strokeWidth={1.5} className="text-accent" />
+                  <span className="text-sm text-text-secondary">{s.description}</span>
+                </div>
+                <div className="flex gap-1.5">
+                  {s.keys.map((k) => (
+                    <kbd
+                      key={k}
+                      className="px-2 py-1 min-w-[28px] text-center bg-surface-elevated border border-border rounded text-[11px] font-mono text-text-primary"
+                    >
+                      {k}
+                    </kbd>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div className="p-4 bg-forge-plate border-t border-forge-rim flex justify-center">
-          <span className="text-forge-ash text-[10px] uppercase tracking-widest font-mono">
+        <div className="p-4 bg-surface-elevated border-t border-border flex justify-center">
+          <button
+            onClick={onClose}
+            className="text-text-tertiary text-xs hover:text-text-primary transition-colors cursor-pointer"
+          >
             Press ESC to close
-          </span>
+          </button>
         </div>
       </div>
     </div>

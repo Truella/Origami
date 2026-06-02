@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useRef, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
+import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { HugeiconsIcon } from '@hugeicons/react'
 import type { IconSvgElement } from '@hugeicons/react'
@@ -12,22 +14,36 @@ import {
   Moon01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
+  CodeIcon,
+  HelpCircleIcon,
 } from '@hugeicons/core-free-icons'
 import Link from 'next/link'
+
+const navItems = [
+  { label: 'Builder',       href: '/builder',          icon: CodeIcon },
+  { label: 'Schema',        href: '/builder/schema',   icon: Database01Icon },
+  { label: 'History',       href: '/builder/history',  icon: Clock01Icon },
+  { label: 'Saved Queries', href: '/builder/presets',  icon: BookmarkIcon },
+]
 
 interface SidebarItemProps {
   icon: IconSvgElement
   label: string
+  href: string
   collapsed: boolean
-  onClick?: () => void
+  isActive: boolean
 }
 
-function SidebarItem({ icon: Icon, label, collapsed, onClick }: SidebarItemProps) {
+function SidebarItem({ icon: Icon, label, href, collapsed, isActive }: SidebarItemProps) {
   const [showTooltip, setShowTooltip] = useState(false)
+  const [tooltipPos, setTooltipPos] = useState({ top: 0, left: 0 })
+  const linkRef = useRef<HTMLAnchorElement>(null)
   const timeoutRef = useRef<NodeJS.Timeout>(undefined)
 
   const handleMouseEnter = () => {
-    if (collapsed) {
+    if (collapsed && linkRef.current) {
+      const rect = linkRef.current.getBoundingClientRect()
+      setTooltipPos({ top: rect.top + 4, left: rect.right + 10 })
       timeoutRef.current = setTimeout(() => {
         setShowTooltip(true)
       }, 500)
@@ -41,24 +57,36 @@ function SidebarItem({ icon: Icon, label, collapsed, onClick }: SidebarItemProps
 
   return (
     <div className="relative">
-      <button
-        onClick={onClick}
+      <Link
+        href={href}
+        ref={linkRef}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        className={
+        className={`flex items-center transition-colors  cursor-pointer ${
           collapsed
-            ? "flex items-center justify-center w-full py-3 text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors rounded-md cursor-pointer"
-            : "flex items-center gap-3 px-3 py-2.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors text-sm w-full cursor-pointer"
-        }
+            ? "justify-center w-full py-3  hover:bg-surface-elevated border-b-2"
+            : "gap-3 px-3 py-4 text-sm w-full border-r-2"
+        } ${
+          isActive
+            ? "text-accent bg-surface-elevated border-accent"
+            : "text-text-secondary hover:text-text-primary hover:bg-surface-elevated border-transparent"
+        }`}
       >
-        <HugeiconsIcon icon={Icon} size={collapsed ? 24 : 20} strokeWidth={1.5} />
-        {!collapsed && <span>{label}</span>}
-        {collapsed && showTooltip && (
-          <span className="opacity-100 visible text-text-tertiary absolute left-full ml-2 whitespace-nowrap text-xs px-2 py-1 rounded bg-surface-elevated border border-border z-[60]">
-            {label}
-          </span>
-        )}
-      </button>
+        <HugeiconsIcon icon={Icon} size={collapsed ? 24 : 20} strokeWidth={isActive ? 2 : 1.5} color="currentColor" />
+        {!collapsed && <span className={isActive ? "text-text-primary" : ""}>{label}</span>}
+      </Link>
+      {collapsed && showTooltip && createPortal(
+        <span
+          className="fixed z-60 text-text-tertiary whitespace-nowrap text-xs px-2 py-1 rounded bg-surface-elevated border border-border"
+          style={{
+            top: tooltipPos.top,
+            left: tooltipPos.left,
+          }}
+        >
+          {label}
+        </span>,
+        document.body
+      )}
     </div>
   )
 }
@@ -66,6 +94,7 @@ function SidebarItem({ icon: Icon, label, collapsed, onClick }: SidebarItemProps
 interface SidebarProps {
   isMobileOpen?: boolean
   onMobileClose?: () => void
+  onOpenShortcuts?: () => void
 }
 
 function useIsMounted() {
@@ -76,10 +105,11 @@ function useIsMounted() {
   )
 }
 
-export default function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps) {
+export default function Sidebar({ isMobileOpen = false, onMobileClose, onOpenShortcuts }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false)
   const { theme, setTheme } = useTheme()
   const mounted = useIsMounted()
+  const pathname = usePathname()
 
   const isDark = theme === 'dark'
 
@@ -109,7 +139,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
           fixed md:relative z-50 h-screen shrink-0 bg-surface border-r border-border flex flex-col
           transition-all duration-200 md:translate-x-0
           ${isCollapsed ? 'w-[60px]' : 'w-[240px]'}
-          ${isMobileOpen ? 'translate-x-0 -translate-x-0' : '-translate-x-full md:translate-x-0'}
+          ${isMobileOpen ? 'translate-x-0 ' : '-translate-x-full md:translate-x-0'}
         `}
       >
         {/* Header: logo + collapse toggle */}
@@ -146,21 +176,26 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
 
         {/* Nav items */}
         <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-          <SidebarItem
-            icon={Database01Icon}
-            label="Schema"
-            collapsed={isCollapsed}
-          />
-          <SidebarItem
-            icon={Clock01Icon}
-            label="History"
-            collapsed={isCollapsed}
-          />
-          <SidebarItem
-            icon={BookmarkIcon}
-            label="Saved Queries"
-            collapsed={isCollapsed}
-          />
+          {navItems.map((item) => (
+            <SidebarItem
+              key={item.href}
+              {...item}
+              collapsed={isCollapsed}
+              isActive={pathname === item.href}
+            />
+          ))}
+          {/* Shortcuts button */}
+          <button
+            onClick={onOpenShortcuts}
+            className={`flex items-center transition-colors cursor-pointer w-full ${
+              isCollapsed
+                ? "justify-center py-3 hover:bg-surface-elevated"
+                : "gap-3 px-3 py-4 text-sm hover:bg-surface-elevated"
+            } text-text-secondary hover:text-text-primary`}
+          >
+            <HugeiconsIcon icon={HelpCircleIcon} size={isCollapsed ? 24 : 20} strokeWidth={1.5} color="currentColor" />
+            {!isCollapsed && <span>Shortcuts</span>}
+          </button>
         </nav>
 
         {/* Bottom: theme toggle */}

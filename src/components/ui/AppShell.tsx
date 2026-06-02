@@ -9,6 +9,7 @@ import ThemeToggle from '@/components/ui/ThemeToggle'
 import BottomPanel from '@/components/ui/BottomPanel'
 import ShortcutsModal from "@/components/ui/ShortcutsModal"
 import MobileMenuButton from '@/components/ui/MobileMenuButton'
+import SmallScreenWarning from '@/components/ui/SmallScreenWarning'
 import Link from "next/link"
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -57,6 +58,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
+      <SmallScreenWarning />
       {/* Mobile Header */}
       <header className="md:hidden h-12 bg-surface border-b border-border flex items-center px-4 shrink-0">
         <MobileMenuButton onClick={toggleMobileMenu} />
@@ -66,7 +68,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        <Sidebar isMobileOpen={isMobileOpen} onMobileClose={closeMobileMenu} />
+        <Sidebar isMobileOpen={isMobileOpen} onMobileClose={closeMobileMenu} onOpenShortcuts={handleOpenHelp} />
         <main className="flex-1 flex flex-col overflow-hidden">
           {/* Desktop Header */}
           <header className="hidden md:flex h-12 bg-surface border-b border-border items-center justify-between px-4 shrink-0">
