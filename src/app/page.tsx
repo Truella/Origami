@@ -3,6 +3,7 @@ import {
   Database01Icon,
   FilterIcon,
   PlayIcon,
+  ArrowRight01Icon,
 } from '@hugeicons/core-free-icons'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 
@@ -117,6 +118,76 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Shortcuts section */}
+      <section className="w-full border-t border-border py-20 px-6">
+        <div className="max-w-2xl mx-auto">
+          <p className="text-xs font-medium text-text-tertiary uppercase tracking-widest mb-3 text-center">
+            Keyboard shortcuts
+          </p>
+          <h2 className="text-2xl md:text-3xl font-semibold text-text-primary tracking-tight text-center mb-10">
+            Built for keyboard-first workflows
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {[
+              { keys: ['⌘', 'Enter'], label: 'Execute query' },
+              { keys: ['⌘', 'J'], label: 'Toggle output panel' },
+              { keys: ['⌘', 'S'], label: 'Save preset' },
+              { keys: ['⌘', 'Shift', 'C'], label: 'Copy query' },
+              { keys: ['⌘', 'Z'], label: 'Undo last rule' },
+              { keys: ['?'], label: 'Open shortcuts help' },
+            ].map(({ keys, label }) => (
+              <div
+                key={label}
+                className="flex items-center justify-between px-4 py-3 bg-surface rounded-lg border border-border"
+              >
+                <span className="text-sm text-text-secondary">{label}</span>
+                <div className="flex items-center gap-1">
+                  {keys.map(k => (
+                    <kbd
+                      key={k}
+                      className="text-xs text-text-secondary bg-surface-elevated border border-border rounded px-2 py-1 font-mono"
+                    >
+                      {k}
+                    </kbd>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-center text-xs text-text-tertiary mt-4">
+            Press <kbd className="text-xs bg-surface-elevated border border-border rounded px-1.5 py-0.5 font-mono">?</kbd> inside the builder to open the full shortcuts modal.
+          </p>
+        </div>
+      </section>
+
+      {/* Final CTA section */}
+      <section className="w-full border-t border-border py-20 px-6">
+        <div className="max-w-xl mx-auto text-center">
+          <h2 className="text-2xl md:text-3xl font-semibold text-text-primary tracking-tight mb-4">
+            Ready to build?
+          </h2>
+          <p className="text-text-secondary text-sm mb-8">
+            No setup. No database connection required. Open the builder and start querying immediately.
+          </p>
+          <a
+            href="/builder"
+            className="inline-flex items-center gap-2 bg-accent text-accent-foreground text-sm font-semibold px-8 py-3 rounded-md hover:opacity-90 transition-opacity"
+          >
+            <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} />
+            Open Origami
+          </a>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-border px-6 py-6 flex items-center justify-between mt-auto">
+        <span className="text-xs text-text-tertiary">Origami — Visual Query Builder</span>
+        <span className="text-xs text-text-tertiary">Built with Next.js</span>
+      </footer>
     </div>
   )
 }
+
