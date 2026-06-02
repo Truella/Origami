@@ -9,7 +9,7 @@ import ThemeToggle from '@/components/ui/ThemeToggle'
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col overflow-x-hidden">
       {/* Nav */}
       <nav className="flex items-center justify-between px-6 md:px-12 h-14 border-b border-border sticky top-0 bg-background/80 backdrop-blur-sm z-10">
         <span className="text-sm font-semibold text-text-primary tracking-tight">Origami</span>
@@ -17,7 +17,7 @@ export default function LandingPage() {
           <ThemeToggle />
           <a
             href="/builder"
-            className="bg-accent text-accent-foreground text-sm font-medium px-4 py-2 rounded-md hover:opacity-90 transition-opacity"
+            className="bg-accent text-accent-foreground text-xs md:text-sm font-medium px-3 py-1.5 md:px-4 md:py-2 rounded-md hover:opacity-90 transition-opacity"
           >
             Open Builder
           </a>
@@ -33,7 +33,7 @@ export default function LandingPage() {
         </div>
 
         {/* Headline */}
-        <h1 className="text-4xl md:text-6xl font-semibold text-text-primary tracking-tight leading-tight mb-4">
+        <h1 className="text-4xl md:text-6xl font-semibold text-text-primary tracking-tight leading-tight mb-4 break-words">
           Build queries.<br />Without writing them.
         </h1>
 
@@ -45,16 +45,16 @@ export default function LandingPage() {
         </p>
 
         {/* CTA buttons */}
-        <div className="flex items-center gap-3 flex-wrap justify-center">
+        <div className="flex items-center gap-3 flex-wrap justify-center w-full sm:w-auto">
           <a
             href="/builder"
-            className="bg-accent text-accent-foreground text-sm font-semibold px-6 py-2.5 rounded-md hover:opacity-90 transition-opacity"
+            className="bg-accent text-accent-foreground text-sm font-semibold px-6 py-2.5 rounded-md hover:opacity-90 transition-opacity w-full sm:w-auto"
           >
             Start Building
           </a>
           <a
             href="#how-it-works"
-            className="text-text-secondary text-sm px-6 py-2.5 rounded-md border border-border hover:border-text-secondary hover:text-text-primary transition-colors"
+            className="text-text-secondary text-sm px-6 py-2.5 rounded-md border border-border hover:border-text-secondary hover:text-text-primary transition-colors w-full sm:w-auto"
           >
             See how it works
           </a>
@@ -63,7 +63,7 @@ export default function LandingPage() {
 
       {/* How it works */}
       <section id="how-it-works" className="w-full border-t border-border py-20 px-6">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-4xl mx-auto w-full">
           {/* Section label */}
           <p className="text-xs font-medium text-text-tertiary uppercase tracking-widest mb-3 text-center">
             How it works
@@ -121,7 +121,7 @@ export default function LandingPage() {
 
       {/* Shortcuts section */}
       <section className="w-full border-t border-border py-20 px-6">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl mx-auto w-full">
           <p className="text-xs font-medium text-text-tertiary uppercase tracking-widest mb-3 text-center">
             Keyboard shortcuts
           </p>
@@ -143,7 +143,7 @@ export default function LandingPage() {
                 className="flex items-center justify-between px-4 py-3 bg-surface rounded-lg border border-border"
               >
                 <span className="text-sm text-text-secondary">{label}</span>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 min-w-0 flex-shrink-0">
                   {keys.map(k => (
                     <kbd
                       key={k}
@@ -165,7 +165,7 @@ export default function LandingPage() {
 
       {/* Final CTA section */}
       <section className="w-full border-t border-border py-20 px-6">
-        <div className="max-w-xl mx-auto text-center">
+        <div className="max-w-xl mx-auto text-center w-full">
           <h2 className="text-2xl md:text-3xl font-semibold text-text-primary tracking-tight mb-4">
             Ready to build?
           </h2>
@@ -174,7 +174,7 @@ export default function LandingPage() {
           </p>
           <a
             href="/builder"
-            className="inline-flex items-center gap-2 bg-accent text-accent-foreground text-sm font-semibold px-8 py-3 rounded-md hover:opacity-90 transition-opacity"
+            className="inline-flex items-center justify-center gap-2 bg-accent text-accent-foreground text-sm font-semibold px-8 py-3 rounded-md hover:opacity-90 transition-opacity w-full sm:w-auto"
           >
             <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} />
             Open Origami
@@ -183,11 +183,10 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border px-6 py-6 flex items-center justify-between mt-auto">
+      <footer className="border-t border-border px-6 py-6 flex items-center justify-between mt-auto w-full">
         <span className="text-xs text-text-tertiary">Origami — Visual Query Builder</span>
         <span className="text-xs text-text-tertiary">Built with Next.js</span>
       </footer>
     </div>
   )
 }
-
