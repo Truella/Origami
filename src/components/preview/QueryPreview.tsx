@@ -3,6 +3,7 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import { useQueryStore } from "@/store/queryStore";
 import { useSchemaStore } from "@/store/schemaStore";
+import { useUIStore } from "@/store/uiStore";
 import {
   generateSQL,
   generateMongo,
@@ -22,6 +23,7 @@ export default function QueryPreview() {
   const tree = useQueryStore((s) => s.tree);
   const validationErrors = useQueryStore((s) => s.validationErrors);
   const activeSchema = useSchemaStore((s) => s.activeSchema);
+  const copyTrigger = useUIStore((s) => s.copyTrigger);
 
   const sqlOutput = generateSQL(tree, activeSchema);
   const isEmpty = !sqlOutput;
@@ -45,6 +47,14 @@ export default function QueryPreview() {
       setCopied(false);
     }, 1500);
   }, [activeTab, tree, sqlOutput]);
+
+  // Handle keyboard shortcut trigger
+  useEffect(() => {
+    if (copyTrigger > 0) {
+      const timer = setTimeout(() => handleCopy(), 0);
+      return () => clearTimeout(timer);
+    }
+  }, [copyTrigger, handleCopy]);
 
   useEffect(() => {
     return () => {

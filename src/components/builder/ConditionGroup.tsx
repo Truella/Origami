@@ -1,6 +1,13 @@
 "use client";
 
 import React, { useCallback, useState } from "react";
+import { DndContext, DragEndEvent, closestCenter } from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 
 import type { GroupNode, QueryNode } from "@/lib/queryEngine/types";
 import { useQueryStore } from "@/store/queryStore";
@@ -10,6 +17,7 @@ import RuleRow from "./RuleRow";
 interface ConditionGroupProps {
   groupId: string;
   depth: number;
+  isDraggable?: boolean;
 }
 
 function findGroup(node: QueryNode, id: string): GroupNode | null {
@@ -22,14 +30,29 @@ function findGroup(node: QueryNode, id: string): GroupNode | null {
   return null;
 }
 
-function ConditionGroup({ groupId, depth }: ConditionGroupProps) {
+function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
   const group = useQueryStore((s) => findGroup(s.tree, groupId));
   const validationErrors = useQueryStore((s) => s.validationErrors);
-  const addRule = useQueryStore((s) => s.addRule);
-  const addGroup = useQueryStore((s) => s.addGroup);
-  const removeNode = useQueryStore((s) => s.removeNode);
-  const setLogic = useQueryStore((s) => s.setLogic);
+  const { addRule, addGroup, removeNode, setLogic, moveNode } = useQueryStore();
   const [isCollapsed, setIsCollapsed] = useState(false);
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: groupId, disabled: !isDraggable });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    position: (isDragging ? "relative" : undefined) as React.CSSProperties["position"],
+    zIndex: isDragging ? 10 : 1,
+    marginLeft: depth * 16,
+  };
 
   const handleToggleCollapse = useCallback(() => setIsCollapsed((v) => !v), []);
   const handleSetAnd = useCallback(
@@ -50,17 +73,40 @@ function ConditionGroup({ groupId, depth }: ConditionGroupProps) {
     [removeNode, groupId],
   );
 
+  const handleDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      const { active, over } = event;
+      if (over && active.id !== over.id && group) {
+        const newIndex = group.children.findIndex((c) => c.id === over.id);
+        moveNode(String(active.id), groupId, newIndex);
+      }
+    },
+    [group, groupId, moveNode],
+  );
+
   if (!group) return null;
 
   const error = validationErrors.find((e) => e.nodeId === groupId);
 
   return (
     <div
-      className="border border-forge-rim rounded-lg"
-      style={{ marginLeft: depth * 16 }}
+      ref={setNodeRef}
+      style={style}
+      className="border border-forge-rim rounded-lg bg-forge-void"
     >
       {/* Group header */}
-      <div className="flex items-center gap-2 p-3 bg-forge-plate rounded-t-lg flex-wrap">
+      <div className="flex items-center gap-2 p-3 bg-forge-plate rounded-t-lg flex-wrap group">
+        {/* Drag handle for nested groups */}
+        {depth > 0 && (
+          <span
+            {...attributes}
+            {...listeners}
+            className="text-forge-ash opacity-0 group-hover:opacity-100 transition-opacity cursor-grab select-none text-base active:cursor-grabbing"
+          >
+            ⠿
+          </span>
+        )}
+
         {/* Collapse toggle */}
         <button
           type="button"
@@ -138,17 +184,33 @@ function ConditionGroup({ groupId, depth }: ConditionGroupProps) {
       {/* Children */}
       {!isCollapsed && (
         <div className="p-3 space-y-2">
-          {group.children.map((child) =>
-            child.type === "rule" ? (
-              <RuleRow key={child.id} ruleId={child.id} groupId={groupId} />
-            ) : (
-              <ConditionGroup
-                key={child.id}
-                groupId={child.id}
-                depth={depth + 1}
-              />
-            ),
-          )}
+          <DndContext
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={group.children.map((c) => c.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              {group.children.map((child) =>
+                child.type === "rule" ? (
+                  <RuleRow
+                    key={child.id}
+                    ruleId={child.id}
+                    groupId={groupId}
+                    isDraggable
+                  />
+                ) : (
+                  <ConditionGroup
+                    key={child.id}
+                    groupId={child.id}
+                    depth={depth + 1}
+                    isDraggable
+                  />
+                ),
+              )}
+            </SortableContext>
+          </DndContext>
         </div>
       )}
     </div>

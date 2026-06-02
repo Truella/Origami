@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { useQueryStore } from "@/store/queryStore";
 import { useSchemaStore } from "@/store/schemaStore";
+import { useUIStore } from "@/store/uiStore";
 import { executeQuery } from "@/lib/queryEngine/executor";
 import { DATASETS } from "@/lib/mockData";
 import { generateSQL } from "@/lib/queryEngine/generator";
@@ -22,6 +23,7 @@ export default function ResultsPanel() {
   const tree = useQueryStore((s) => s.tree);
   const validationErrors = useQueryStore((s) => s.validationErrors);
   const activeSchema = useSchemaStore((s) => s.activeSchema);
+  const { addToHistory, executeTrigger } = useUIStore();
 
   const sqlOutput = useMemo(() => generateSQL(tree, activeSchema), [tree, activeSchema]);
   const isTreeValid = validationErrors.length === 0 && !!sqlOutput;
@@ -42,7 +44,22 @@ export default function ResultsPanel() {
     setCurrentPage(1);
     setSortColumn(null);
     setSortDirection(null);
-  }, [isTreeValid, tree, activeSchema]);
+
+    // Record in history
+    addToHistory({
+      tree,
+      resultCount: output.length,
+      schemaKey: activeSchema,
+    });
+  }, [isTreeValid, tree, activeSchema, addToHistory]);
+
+  // Handle keyboard shortcut trigger
+  useEffect(() => {
+    if (executeTrigger > 0 && isTreeValid && !isLoading) {
+      const timer = setTimeout(() => handleExecute(), 0);
+      return () => clearTimeout(timer);
+    }
+  }, [executeTrigger, isTreeValid, isLoading, handleExecute]);
 
   const handleSortChange = useCallback(
     (column: string | null, direction: "asc" | "desc" | null) => {
