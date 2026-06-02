@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import Providers from "./providers";
-import AppShell from "@/components/AppShell";
-import LayoutWrapper from "@/components/ui/LayoutWrapper";
+import AppShell from "@/components/ui/AppShell";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,11 +23,10 @@ export default function RootLayout({
 		>
 			<body className="bg-background text-text-primary font-body min-h-full">
 				<Providers>
-					<AppShell>
-						<LayoutWrapper>{children}</LayoutWrapper>
-					</AppShell>
+					<AppShell>{children}</AppShell>
 				</Providers>
 			</body>
 		</html>
 	);
 }
+
