@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useSyncExternalStore } from 'react'
+import { useState, useRef, useSyncExternalStore, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -33,19 +34,59 @@ interface SidebarItemProps {
 }
 
 function SidebarItem({ icon: Icon, label, href, collapsed, isActive }: SidebarItemProps) {
+  const [showTooltip, setShowTooltip] = useState(false)
+  const [tooltipPos, setTooltipPos] = useState({ top: 0, left: 0 })
+  const linkRef = useRef<HTMLAnchorElement>(null)
+  const timeoutRef = useRef<NodeJS.Timeout>(undefined)
+
+  const handleMouseEnter = () => {
+    if (collapsed && linkRef.current) {
+      const rect = linkRef.current.getBoundingClientRect()
+      setTooltipPos({ top: rect.top + 4, left: rect.right + 10 })
+      timeoutRef.current = setTimeout(() => {
+        setShowTooltip(true)
+      }, 500)
+    }
+  }
+
+  const handleMouseLeave = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    setShowTooltip(false)
+  }
+
   return (
-    <Link
-      href={href}
-      title={collapsed ? label : undefined}
-      className={`flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm w-full transition-all duration-300 ease-in border-r-2 cursor-pointer ${
-        isActive
-          ? "text-text-primary bg-surface-elevated border-accent"
-          : "text-text-secondary hover:text-text-primary hover:bg-surface-elevated border-transparent"
-      } ${collapsed ? 'justify-center px-0' : ''}`}
-    >
-      <HugeiconsIcon icon={Icon} size={collapsed ? 24 : 20} strokeWidth={1.5} />
-      {!collapsed && <span>{label}</span>}
-    </Link>
+    <div className="relative">
+      <Link
+        href={href}
+        ref={linkRef}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        className={`flex items-center transition-colors  cursor-pointer ${
+          collapsed
+            ? "justify-center w-full py-3  hover:bg-surface-elevated border-b-2"
+            : "gap-3 px-3 py-4 text-sm w-full border-r-2"
+        } ${
+          isActive
+            ? "text-accent bg-surface-elevated border-accent"
+            : "text-text-secondary hover:text-text-primary hover:bg-surface-elevated border-transparent"
+        }`}
+      >
+        <HugeiconsIcon icon={Icon} size={collapsed ? 24 : 20} strokeWidth={isActive ? 2 : 1.5} color="currentColor" />
+        {!collapsed && <span className={isActive ? "text-text-primary" : ""}>{label}</span>}
+      </Link>
+      {collapsed && showTooltip && createPortal(
+        <span
+          className="fixed z-60 text-text-tertiary whitespace-nowrap text-xs px-2 py-1 rounded bg-surface-elevated border border-border"
+          style={{
+            top: tooltipPos.top,
+            left: tooltipPos.left,
+          }}
+        >
+          {label}
+        </span>,
+        document.body
+      )}
+    </div>
   )
 }
 
@@ -95,7 +136,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
         className={`
           fixed md:relative z-50 h-screen shrink-0 bg-surface border-r border-border flex flex-col
           transition-all duration-200 md:translate-x-0
-          ${isCollapsed ? 'w-15' : 'w-60'}
+          ${isCollapsed ? 'w-[60px]' : 'w-[240px]'}
           ${isMobileOpen ? 'translate-x-0 ' : '-translate-x-full md:translate-x-0'}
         `}
       >
