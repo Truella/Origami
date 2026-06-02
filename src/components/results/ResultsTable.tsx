@@ -13,6 +13,9 @@ interface ResultsTableProps {
   sortDirection: "asc" | "desc" | null;
 }
 
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ArrowUp01Icon, ArrowDown01Icon } from "@hugeicons/core-free-icons";
+
 export default function ResultsTable({
   rows,
   schemaKey,
@@ -67,29 +70,33 @@ export default function ResultsTable({
       <div
         ref={parentRef}
         data-testid="results-table-virtual"
-        className="w-full overflow-auto h-[400px]"
+        className="w-full overflow-auto h-[400px] text-sm"
       >
         <table className="w-full border-collapse relative">
-          <thead className="sticky top-0 z-10">
-            <tr className="bg-forge-void">
+          <thead className="sticky top-0 z-10 bg-surface">
+            <tr className="border-b border-border">
               {columns.map((col) => {
                 const isActive = sortColumn === col;
                 return (
                   <th
                     key={col}
                     onClick={() => handleHeaderClick(col)}
-                    className={`group cursor-pointer text-xs font-mono uppercase tracking-wider px-4 py-2 text-left border-b border-forge-rim transition-colors select-none ${
-                      isActive ? "text-forge-ember" : "text-forge-ash hover:text-forge-silver"
+                    className={`group cursor-pointer text-left text-xs font-medium uppercase tracking-wide px-4 py-2.5 transition-colors select-none ${
+                      isActive ? "text-text-primary" : "text-text-secondary hover:text-text-primary"
                     }`}
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1">
                       {schema[col].label || col}
                       <span
-                        className={`text-[10px] ${
-                          isActive ? "text-forge-ember" : "text-forge-rim group-hover:text-forge-ash"
+                        className={`text-text-tertiary ${
+                          isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                         }`}
                       >
-                        {isActive ? (sortDirection === "asc" ? "↑" : "↓") : "↕"}
+                        {isActive && sortDirection === "desc" ? (
+                          <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={1.5} />
+                        ) : (
+                          <HugeiconsIcon icon={ArrowUp01Icon} size={12} strokeWidth={1.5} />
+                        )}
                       </span>
                     </div>
                   </th>
@@ -105,13 +112,15 @@ export default function ResultsTable({
                 <tr
                   key={virtualRow.key}
                   data-index={virtualRow.index}
-                  className={virtualRow.index % 2 === 0 ? "bg-forge-steel" : "bg-forge-plate"}
+                  className={`${
+                    virtualRow.index % 2 === 0 ? "bg-surface" : "bg-surface-elevated"
+                  } hover:bg-surface-elevated transition-colors`}
                   style={{ height: `${virtualRow.size}px` }}
                 >
                   {columns.map((col) => (
                     <td
                       key={col}
-                      className="text-forge-silver text-sm font-mono px-4 py-2 whitespace-nowrap"
+                      className="px-4 py-2.5 text-text-primary whitespace-nowrap"
                     >
                       {formatValue(row[col], schema[col].type)}
                     </td>
@@ -127,28 +136,32 @@ export default function ResultsTable({
   }
 
   return (
-    <div className="w-full overflow-x-auto" data-testid="results-table-standard">
+    <div className="w-full overflow-x-auto text-sm" data-testid="results-table-standard">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="bg-forge-void">
+          <tr className="border-b border-border">
             {columns.map((col) => {
               const isActive = sortColumn === col;
               return (
                 <th
                   key={col}
                   onClick={() => handleHeaderClick(col)}
-                  className={`group cursor-pointer text-xs font-mono uppercase tracking-wider px-4 py-2 text-left border-b border-forge-rim transition-colors select-none ${
-                    isActive ? "text-forge-ember" : "text-forge-ash hover:text-forge-silver"
+                  className={`group cursor-pointer text-left text-xs font-medium uppercase tracking-wide px-4 py-2.5 transition-colors select-none ${
+                    isActive ? "text-text-primary" : "text-text-secondary hover:text-text-primary"
                   }`}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
                     {schema[col].label || col}
                     <span
-                      className={`text-[10px] ${
-                        isActive ? "text-forge-ember" : "text-forge-rim group-hover:text-forge-ash"
+                      className={`text-text-tertiary ${
+                        isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                       }`}
                     >
-                      {isActive ? (sortDirection === "asc" ? "↑" : "↓") : "↕"}
+                      {isActive && sortDirection === "desc" ? (
+                        <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={1.5} />
+                      ) : (
+                        <HugeiconsIcon icon={ArrowUp01Icon} size={12} strokeWidth={1.5} />
+                      )}
                     </span>
                   </div>
                 </th>
@@ -156,16 +169,18 @@ export default function ResultsTable({
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-forge-rim">
+        <tbody>
           {rows.map((row, rowIndex) => (
             <tr
               key={rowIndex}
-              className={rowIndex % 2 === 0 ? "bg-forge-steel" : "bg-forge-plate"}
+              className={`${
+                rowIndex % 2 === 0 ? "bg-surface" : "bg-surface-elevated"
+              } hover:bg-surface-elevated transition-colors`}
             >
               {columns.map((col) => (
                 <td
                   key={col}
-                  className="text-forge-silver text-sm font-mono px-4 py-2 whitespace-nowrap"
+                  className="px-4 py-2.5 text-text-primary whitespace-nowrap"
                 >
                   {formatValue(row[col], schema[col].type)}
                 </td>
@@ -177,3 +192,4 @@ export default function ResultsTable({
     </div>
   );
 }
+
