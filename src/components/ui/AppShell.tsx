@@ -9,6 +9,7 @@ import ThemeToggle from '@/components/ui/ThemeToggle'
 import BottomPanel from '@/components/ui/BottomPanel'
 import ShortcutsModal from "@/components/ui/ShortcutsModal"
 import MobileMenuButton from '@/components/ui/MobileMenuButton'
+import Link from "next/link"
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -59,9 +60,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Header */}
       <header className="md:hidden h-12 bg-surface border-b border-border flex items-center px-4 shrink-0">
         <MobileMenuButton onClick={toggleMobileMenu} />
-        <a href="/" className="ml-10 text-sm font-semibold text-text-primary tracking-tight hover:opacity-80 transition-opacity">
+        <Link href="/" className="ml-10 text-sm font-semibold text-text-primary tracking-tight hover:opacity-80 transition-opacity">
           Origami
-        </a>
+        </Link>
       </header>
 
       <div className="flex flex-1 overflow-hidden">
@@ -69,9 +70,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <main className="flex-1 flex flex-col overflow-hidden">
           {/* Desktop Header */}
           <header className="hidden md:flex h-12 bg-surface border-b border-border items-center justify-between px-4 shrink-0">
-            <a href="/" className="text-sm font-semibold text-text-primary tracking-tight hover:opacity-80 transition-opacity">
+            <Link href="/" className="text-sm font-semibold text-text-primary tracking-tight hover:opacity-80 transition-opacity">
               Origami
-            </a>
+            </Link>
             <ThemeToggle />
           </header>
           <div className="flex-1 overflow-hidden flex flex-col">

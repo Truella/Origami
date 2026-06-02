@@ -13,6 +13,7 @@ import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
 } from '@hugeicons/core-free-icons'
+import Link from 'next/link'
 
 interface SidebarItemProps {
   icon: IconSvgElement
@@ -110,9 +111,9 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
         {/* Header: logo + collapse toggle */}
         <div className="flex items-center justify-between px-3 py-3 border-b border-border-subtle shrink-0 h-12">
           {!isCollapsed && (
-            <a href="/" className="text-text-primary font-medium text-sm tracking-tight hover:opacity-80 transition-opacity">
+            <Link href="/" className="text-text-primary font-medium text-sm tracking-tight hover:opacity-80 transition-opacity">
               Origami
-            </a>
+            </Link>
           )}
           <button
             onClick={toggleCollapse}
