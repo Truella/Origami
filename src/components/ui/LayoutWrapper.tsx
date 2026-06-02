@@ -4,8 +4,7 @@ import { useState } from 'react'
 import Sidebar from '@/components/ui/Sidebar'
 import MobileMenuButton from '@/components/ui/MobileMenuButton'
 import ThemeToggle from '@/components/ui/ThemeToggle'
-import QueryPreview from '@/components/preview/QueryPreview'
-import ResultsPanel from '@/components/results/ResultsPanel'
+import BottomPanel from '@/components/ui/BottomPanel'
 
 interface LayoutWrapperProps {
   children: React.ReactNode
@@ -40,23 +39,18 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
           </header>
 
           {/* Content area: builder (top) + preview + results (bottom) */}
-          <div className="flex-1 overflow-hidden flex flex-col divide-y divide-border">
+          <div className="flex-1 overflow-hidden flex flex-col">
             {/* Builder zone */}
             <section className="flex-1 overflow-y-auto p-6 min-h-[200px]">
               {children}
             </section>
-            {/* Preview + Results zone */}
-            <section className="h-[340px] flex divide-x divide-border">
-              <div className="flex-1 overflow-auto">
-                <QueryPreview />
-              </div>
-              <div className="flex-1 overflow-auto">
-                <ResultsPanel />
-              </div>
-            </section>
+            
+            {/* Collapsible Output Panel */}
+            <BottomPanel />
           </div>
         </main>
       </div>
     </>
   )
 }
+
