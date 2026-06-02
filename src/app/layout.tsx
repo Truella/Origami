@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { GeistSans } from 'geist/font/sans'
+import { GeistMono } from 'geist/font/mono'
 import Providers from "./providers";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import QueryPreview from "@/components/preview/QueryPreview";
@@ -8,22 +9,6 @@ import HistoryPanel from "@/components/sidebar/HistoryPanel";
 import PresetsPanel from "@/components/sidebar/PresetsPanel";
 import AppShell from "@/components/AppShell";
 import "./globals.css";
-
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-body",
-  subsets: ["latin"],
-});
-
-const jetBrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Origami — Visual Query Builder",
@@ -38,7 +23,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${ibmPlexMono.variable} ${dmSans.variable} ${jetBrainsMono.variable} h-full antialiased`}
+      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="bg-background text-foreground font-body min-h-full">
