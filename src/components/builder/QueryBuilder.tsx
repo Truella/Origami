@@ -7,6 +7,7 @@ import { useQueryStore } from "@/store/queryStore";
 import { useSchemaStore } from "@/store/schemaStore";
 import type { SchemaKey } from "@/lib/queryEngine/types";
 import { exportQuery, importQuery, isImportError } from "@/lib/queryEngine/serializer";
+import { useUIStore } from "@/store/uiStore";
 
 import ConditionGroup from "./ConditionGroup";
 import QueryStats from "./QueryStats";
@@ -17,6 +18,7 @@ export default function QueryBuilder() {
   const { resetTree, revalidate, setTree } = useQueryStore();
   const activeSchema = useSchemaStore((s) => s.activeSchema);
   const setActiveSchema = useSchemaStore((s) => s.setActiveSchema);
+  const triggerSavePreset = useUIStore((s) => s.triggerSavePreset);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importErrorMessage, setImportError] = useState<string | null>(null);
@@ -92,80 +94,91 @@ export default function QueryBuilder() {
   );
 
   return (
-    <div className="space-y-4">
-      {/* Toolbar */}
-      <div className="flex items-center justify-between bg-surface border border-border p-3 rounded-lg gap-3 flex-wrap">
-        <div className="flex items-center gap-3">
-          {/* Schema pill tabs */}
-          <div className="flex items-center gap-2" data-testid="schema-selector">
-            {(Object.keys(SCHEMAS) as SchemaKey[]).map((key) => (
-              <button
-                key={key}
-                data-testid={`schema-tab-${key}`}
-                onClick={() => handleSchemaChange(key)}
-                className={`text-xs font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
-                  activeSchema === key
-                    ? 'bg-accent text-accent-foreground'
-                    : 'text-text-secondary hover:text-text-primary'
-                }`}
-              >
-                {key.charAt(0).toUpperCase() + key.slice(1)}
-              </button>
-            ))}
-          </div>
+		<div className="space-y-4">
+			{/* Toolbar */}
+			<div className="flex items-center justify-between bg-surface border border-border p-3 rounded-lg gap-3 flex-wrap">
+				<div className="flex items-center gap-3">
+					{/* Schema pill tabs */}
+					<div
+						className="flex items-center gap-2"
+						data-testid="schema-selector"
+					>
+						{(Object.keys(SCHEMAS) as SchemaKey[]).map((key) => (
+							<button
+								key={key}
+								data-testid={`schema-tab-${key}`}
+								onClick={() => handleSchemaChange(key)}
+								className={`text-xs font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
+									activeSchema === key
+										? "bg-accent text-accent-foreground"
+										: "text-text-secondary hover:text-text-primary"
+								}`}
+							>
+								{key.charAt(0).toUpperCase() + key.slice(1)}
+							</button>
+						))}
+					</div>
 
-          <span className="px-2 py-0.5 bg-surface-elevated border border-border rounded text-text-secondary text-xs">
-            {activeSchema}
-          </span>
-        </div>
+					<span className="px-2 py-0.5 bg-surface-elevated border border-border rounded text-text-secondary text-xs">
+						Active Schema: {activeSchema}
+					</span>
+				</div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleExport}
-            className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-          >
-            Export JSON
-          </button>
-          
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-          >
-            Import JSON
-          </button>
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleImport}
-            accept=".json"
-            className="hidden"
-          />
+				<div className="flex items-center gap-2">
+					<button
+						type="button"
+						onClick={triggerSavePreset}
+						className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+					>
+						Save Preset
+					</button>
 
-          <button
-            type="button"
-            onClick={handleReset}
-            className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-          >
-            Reset Query
-          </button>
-        </div>
-      </div>
+					<button
+						type="button"
+						onClick={handleExport}
+						className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+					>
+						Export JSON
+					</button>
 
-      {/* Error Message */}
-      {importErrorMessage && (
-        <div className="px-4 py-2 bg-danger-subtle border border-danger text-danger text-xs rounded animate-in fade-in slide-in-from-top-1 duration-200">
-          Import Error: {importErrorMessage}
-        </div>
-      )}
+					<button
+						type="button"
+						onClick={() => fileInputRef.current?.click()}
+						className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+					>
+						Import JSON
+					</button>
+					<input
+						type="file"
+						ref={fileInputRef}
+						onChange={handleImport}
+						accept=".json"
+						className="hidden"
+					/>
 
-      {/* Builder Root */}
-      <div className="bg-surface rounded-lg">
-        <ConditionGroup groupId={tree.id} depth={0} />
-      </div>
+					<button
+						type="button"
+						onClick={handleReset}
+						className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+					>
+						Reset Query
+					</button>
+				</div>
+			</div>
 
-      <QueryStats />
-    </div>
-  );
+			{/* Error Message */}
+			{importErrorMessage && (
+				<div className="px-4 py-2 bg-danger-subtle border border-danger text-danger text-xs rounded animate-in fade-in slide-in-from-top-1 duration-200">
+					Import Error: {importErrorMessage}
+				</div>
+			)}
+
+			{/* Builder Root */}
+			<div className="bg-surface rounded-lg">
+				<ConditionGroup groupId={tree.id} depth={0} />
+			</div>
+
+			<QueryStats />
+		</div>
+	);
 }
