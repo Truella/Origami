@@ -9,6 +9,7 @@ import { useUIStore } from '@/store/uiStore'
 
 export default function BottomPanel() {
   const isPanelOpen = useUIStore(s => s.isPanelOpen)
+  const isQueryPreviewCollapsed = useUIStore(s => s.isQueryPreviewCollapsed)
   const togglePanel = useUIStore(s => s.togglePanel)
 
   useEffect(() => {
@@ -49,7 +50,11 @@ export default function BottomPanel() {
       {/* Panel content — hidden when collapsed */}
       {isPanelOpen && (
         <div className="flex flex-1 divide-x divide-border overflow-hidden">
-          <div className="flex-1 overflow-hidden">
+          <div 
+            className={`overflow-hidden transition-all duration-300 ease-in-out ${
+              isQueryPreviewCollapsed ? 'w-0 flex-[0_0_0%]' : 'flex-1'
+            }`}
+          >
             <QueryPreview />
           </div>
           <div className="flex-1 overflow-hidden">

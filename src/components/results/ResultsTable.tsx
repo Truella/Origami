@@ -137,9 +137,9 @@ export default function ResultsTable({
   }
 
   return (
-    <div className="w-full overflow-x-auto text-sm" data-testid="results-table-standard">
-      <table className="w-full border-collapse">
-        <thead>
+    <div className="w-full overflow-auto max-h-full text-sm" data-testid="results-table-standard">
+      <table className="w-full border-collapse relative">
+        <thead className="sticky top-0 z-10 bg-surface">
           <tr className="border-b border-border">
             {columns.map((col) => {
               const isActive = sortColumn === col;

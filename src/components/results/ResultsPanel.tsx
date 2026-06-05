@@ -12,7 +12,7 @@ import EmptyState from "./EmptyState";
 import { SCHEMAS } from "@/lib/schemas";
 
 import { HugeiconsIcon } from "@hugeicons/react";
-import { PlayIcon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { PlayIcon, ArrowLeft01Icon, ArrowRight01Icon, LayoutRightIcon } from "@hugeicons/core-free-icons";
 
 export default function ResultsPanel() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -32,6 +32,8 @@ export default function ResultsPanel() {
   const setExecutionResult = useUIStore(s => s.setExecutionResult);
   const setIsExecuting = useUIStore(s => s.setIsExecuting);
   const clearResults = useUIStore(s => s.clearResults);
+  const isQueryPreviewCollapsed = useUIStore(s => s.isQueryPreviewCollapsed);
+  const toggleQueryPreview = useUIStore(s => s.toggleQueryPreview);
   
   const lastProcessedTrigger = useRef(0);
 
@@ -143,103 +145,136 @@ export default function ResultsPanel() {
   const results = executionResult?.rows ?? null;
 
   return (
-    <div className="h-full flex flex-col">
-      {/* Header bar */}
-      <div className="flex items-center justify-between px-4 h-10 border-b border-border shrink-0 bg-surface">
-        <div className="flex items-center gap-4">
-          <span className="text-xs font-medium text-text-secondary">Results</span>
-          {hasExecuted && results !== null && !isExecuting && (
-            <span className={results.length === 0 ? "text-xs text-text-secondary" : "text-xs text-success font-medium"}>
-              {results.length} results
-            </span>
-          )}
-        </div>
+		<div className="h-full flex flex-col">
+			{/* Header bar */}
+			<div className="flex items-center justify-between px-4 h-10 border-b border-border shrink-0 bg-surface">
+				<div className="flex items-center gap-4">
+					{isQueryPreviewCollapsed && (
+						<button
+							onClick={toggleQueryPreview}
+							className="p-1 -ml-1 text-text-tertiary hover:text-text-primary transition-colors cursor-pointer"
+							title="Show preview"
+						>
+							<HugeiconsIcon
+								icon={LayoutRightIcon}
+								size={16}
+								strokeWidth={1.5}
+							/>
+						</button>
+					)}
+					<span className="text-xs font-medium text-text-secondary">
+						Results
+					</span>
+					{hasExecuted && results !== null && !isExecuting && (
+						<span
+							className={
+								results.length === 0
+									? "text-xs text-text-secondary"
+									: "text-xs text-success font-medium"
+							}
+						>
+							{results.length} results
+						</span>
+					)}
+				</div>
 
-        <div className="flex items-center gap-2">
-          {hasExecuted && (
-            <button
-              onClick={clearResults}
-              className="text-text-tertiary hover:text-text-primary text-xs px-3 py-1.5 rounded-md border border-border hover:border-text-secondary transition-colors"
-            >
-              Clear
-            </button>
-          )}
-          <button
-            onClick={handleExecute}
-            disabled={!isTreeValid || isExecuting}
-            className={
-              isTreeValid && !isExecuting
-                ? "bg-accent text-accent-foreground text-sm font-medium px-4 py-1.5 rounded-md hover:opacity-90 transition-opacity flex items-center gap-2"
-                : "bg-surface-elevated text-text-tertiary text-sm px-4 py-1.5 rounded-md cursor-not-allowed flex items-center gap-2"
-            }
-          >
-          {isExecuting ? (
-            <div className="w-4 h-4 rounded-full border-2 border-border border-t-text-secondary animate-spin" />
-          ) : (
-            <HugeiconsIcon icon={PlayIcon} size={14} strokeWidth={2} />
-          )}
-          {isExecuting ? "Executing..." : "Execute Query"}
-          </button>
-        </div>
-      </div>
+				<div className="flex items-center gap-2">
+					{hasExecuted && (
+						<button
+							onClick={clearResults}
+							className="text-text-tertiary hover:text-text-primary text-xs px-3 py-1.5 rounded-md border border-border hover:border-text-secondary transition-colors"
+						>
+							Clear
+						</button>
+					)}
+					<button
+						onClick={handleExecute}
+						disabled={!isTreeValid || isExecuting}
+						className={
+							isTreeValid && !isExecuting
+								? "bg-accent text-accent-foreground text-sm font-medium px-4 py-1.5 rounded-md hover:opacity-90 transition-opacity flex items-center gap-2"
+								: "bg-surface-elevated text-text-tertiary text-sm px-4 py-1.5 rounded-md cursor-not-allowed flex items-center gap-2"
+						}
+					>
+						{isExecuting ? (
+							<div className="w-4 h-4 rounded-full border-2 border-border border-t-text-secondary animate-spin" />
+						) : (
+							<HugeiconsIcon icon={PlayIcon} size={14} strokeWidth={2} />
+						)}
+						{isExecuting ? "Executing..." : "Execute Query"}
+					</button>
+				</div>
+			</div>
 
-      {/* Content Area */}
-      <div className="flex-1 overflow-auto flex flex-col">
-        {isExecuting ? (
-          <div className="h-full flex flex-col items-center justify-center gap-3">
-            <div className="w-8 h-8 border-4 border-border border-t-text-secondary rounded-full animate-spin" />
-            <span className="text-text-tertiary text-sm animate-pulse">Running query...</span>
-          </div>
-        ) : !hasExecuted ? (
-          <EmptyState variant="idle" />
-        ) : results && results.length > 0 ? (
-          <>
-            <div className="flex-1">
-              <ResultsTable
-                rows={pagedRows}
-                schemaKey={activeSchema}
-                sortColumn={sortColumn}
-                sortDirection={sortDirection}
-                onSortChange={handleSortChange}
-              />
-            </div>
+			{/* Content Area */}
+			<div className="flex-1 overflow-hidden flex flex-col">
+				{isExecuting ? (
+					<div className="h-full flex flex-col items-center justify-center gap-3">
+						<div className="w-8 h-8 border-4 border-border border-t-text-secondary rounded-full animate-spin" />
+						<span className="text-text-tertiary text-sm animate-pulse">
+							Running query...
+						</span>
+					</div>
+				) : !hasExecuted ? (
+					<EmptyState variant="idle" />
+				) : results && results.length > 0 ? (
+					<>
+						<div className="flex-1 overflow-hidden">
+							<ResultsTable
+								rows={pagedRows}
+								schemaKey={activeSchema}
+								sortColumn={sortColumn}
+								sortDirection={sortDirection}
+								onSortChange={handleSortChange}
+							/>
+						</div>
 
-            {results.length > 10 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-border text-xs text-text-secondary">
-                <button
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                  className={
-                    currentPage === 1
-                      ? "text-text-tertiary cursor-not-allowed flex items-center gap-1"
-                      : "text-text-secondary hover:text-text-primary transition-colors flex items-center gap-1"
-                  }
-                >
-                  <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={1.5} />
-                  Prev
-                </button>
-                <span className="font-medium">
-                  Page {currentPage} of {totalPages}
-                </span>
-                <button
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={currentPage === totalPages}
-                  className={
-                    currentPage === totalPages
-                      ? "text-text-tertiary cursor-not-allowed flex items-center gap-1"
-                      : "text-text-secondary hover:text-text-primary transition-colors flex items-center gap-1"
-                  }
-                >
-                  Next
-                  <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={1.5} />
-                </button>
-              </div>
-            )}
-          </>
-        ) : (
-          <EmptyState variant="no-results" />
-        )}
-      </div>
-    </div>
-  );
+						{results.length > 10 && (
+							<div className="flex items-center justify-between px-4 py-3 border-t border-border text-xs text-text-secondary">
+								<button
+									onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+									disabled={currentPage === 1}
+									className={
+										currentPage === 1
+											? "text-text-tertiary cursor-not-allowed flex items-center gap-1"
+											: "text-text-secondary hover:text-text-primary transition-colors flex items-center gap-1"
+									}
+								>
+									<HugeiconsIcon
+										icon={ArrowLeft01Icon}
+										size={14}
+										strokeWidth={1.5}
+									/>
+									Prev
+								</button>
+								<span className="font-medium">
+									Page {currentPage} of {totalPages}
+								</span>
+								<button
+									onClick={() =>
+										setCurrentPage((p) => Math.min(totalPages, p + 1))
+									}
+									disabled={currentPage === totalPages}
+									className={
+										currentPage === totalPages
+											? "text-text-tertiary cursor-not-allowed flex items-center gap-1"
+											: "text-text-secondary hover:text-text-primary transition-colors flex items-center gap-1"
+									}
+								>
+									Next
+									<HugeiconsIcon
+										icon={ArrowRight01Icon}
+										size={14}
+										strokeWidth={1.5}
+									/>
+								</button>
+							</div>
+						)}
+					</>
+				) : (
+					<EmptyState variant="no-results" />
+				)}
+			</div>
+		</div>
+	);
 }
