@@ -8,6 +8,7 @@ import Sidebar from '@/components/ui/Sidebar'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import BottomPanel from '@/components/ui/BottomPanel'
 import ShortcutsModal from "@/components/ui/ShortcutsModal"
+import SavePresetModal from "@/components/ui/SavePresetModal"
 import MobileMenuButton from '@/components/ui/MobileMenuButton'
 import SmallScreenWarning from '@/components/ui/SmallScreenWarning'
 import Link from "next/link"
@@ -53,6 +54,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         isOpen={helpModalOpen}
         onClose={() => setHelpModalOpen(false)}
       />
+      <SavePresetModal />
     </>
   )
 
@@ -90,6 +92,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         isOpen={helpModalOpen}
         onClose={() => setHelpModalOpen(false)}
       />
+      <SavePresetModal />
     </div>
   )
 }

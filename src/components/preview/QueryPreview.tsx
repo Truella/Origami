@@ -6,7 +6,11 @@ import { useQueryStore } from "@/store/queryStore";
 import { useSchemaStore } from "@/store/schemaStore";
 import { useUIStore } from "@/store/uiStore";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Copy01Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
+import {
+	Copy01Icon,
+	AlertCircleIcon,
+LayoutRightIcon,
+} from "@hugeicons/core-free-icons";
 import {
   generateSQL,
   generateMongo,
@@ -28,6 +32,7 @@ export default function QueryPreview() {
   const activeSchema = useSchemaStore((s) => s.activeSchema);
   const copyTrigger = useUIStore((s) => s.copyTrigger);
   const lastExecutedAt = useUIStore((s) => s.lastExecutedAt);
+  const toggleQueryPreview = useUIStore((s) => s.toggleQueryPreview);
 
   const sqlOutput = useMemo(() => generateSQL(tree, activeSchema), [tree, activeSchema]);
   const mongoOutput = useMemo(() => generateMongo(tree), [tree]);
@@ -105,10 +110,21 @@ export default function QueryPreview() {
         <button
           type="button"
           onClick={handleCopy}
-          className="ml-auto text-text-tertiary hover:text-text-primary transition-colors text-xs flex items-center gap-1.5"
+          className="ml-auto text-text-tertiary hover:text-text-primary transition-colors text-xs flex items-center gap-1.5 mr-2"
         >
           <HugeiconsIcon icon={Copy01Icon} size={14} strokeWidth={1.5} />
           <span>{copied ? "Copied!" : "Copy"}</span>
+        </button>
+
+        <div className="w-px h-4 bg-border mx-1" />
+
+        <button
+          type="button"
+          onClick={toggleQueryPreview}
+          className="text-text-tertiary hover:text-text-primary transition-colors cursor-pointer"
+          title="Collapse preview"
+        >
+          <HugeiconsIcon icon={LayoutRightIcon} size={16} strokeWidth={1.5} />
         </button>
       </div>
 

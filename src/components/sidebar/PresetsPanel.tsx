@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { useUIStore } from "@/store/uiStore";
 
 function formatDate(isoString: string): string {
@@ -21,66 +21,17 @@ const BADGE_COLORS: Record<string, string> = {
 };
 
 export default function PresetsPanel() {
-  const { presets, savePreset, loadPreset, deletePreset, savePresetTrigger } = useUIStore();
-  const [isSaving, setIsSaving] = useState(false);
-  const [presetName, setPresetName] = useState("");
-
-  const handleSave = () => {
-    if (presetName.trim()) {
-      savePreset(presetName.trim());
-      setPresetName("");
-      setIsSaving(false);
-    }
-  };
-
-  // Handle keyboard shortcut trigger
-  useEffect(() => {
-    if (savePresetTrigger > 0) {
-      const timer = setTimeout(() => setIsSaving(true), 0);
-      return () => clearTimeout(timer);
-    }
-  }, [savePresetTrigger]);
+  const { presets, loadPreset, deletePreset, triggerSavePreset } = useUIStore();
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Save Button & Input */}
-      {!isSaving ? (
-        <button
-          onClick={() => setIsSaving(true)}
-          className="w-full py-2 px-3 bg-forge-plate border border-forge-rim rounded-md text-forge-silver text-xs font-mono hover:border-forge-ember hover:text-forge-ember transition-colors"
-        >
-          + Save Current Query
-        </button>
-      ) : (
-        <div className="space-y-2 p-2 bg-forge-steel border border-forge-ember rounded-md animate-in slide-in-from-top-1 duration-200">
-          <input
-            type="text"
-            value={presetName}
-            onChange={(e) => setPresetName(e.target.value)}
-            placeholder="Preset name..."
-            autoFocus
-            className="w-full bg-forge-plate border border-forge-rim rounded px-2 py-1 text-forge-white text-xs focus:outline-none focus:border-forge-ember"
-            onKeyDown={(e) => e.key === "Enter" && handleSave()}
-          />
-          <div className="flex gap-2">
-            <button
-              onClick={handleSave}
-              className="flex-1 py-1 bg-forge-ember text-forge-void text-[10px] font-bold uppercase rounded hover:bg-forge-spark transition-colors"
-            >
-              Save
-            </button>
-            <button
-              onClick={() => {
-                setIsSaving(false);
-                setPresetName("");
-              }}
-              className="px-2 py-1 border border-forge-rim text-forge-ash text-[10px] uppercase rounded hover:text-forge-silver transition-colors"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Save Button */}
+      <button
+        onClick={triggerSavePreset}
+        className="w-full py-2 px-3 bg-forge-plate border border-forge-rim rounded-md text-forge-silver text-xs font-mono hover:border-forge-ember hover:text-forge-ember transition-colors cursor-pointer"
+      >
+        + Save Current Query
+      </button>
 
       {/* Presets List */}
       <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">

@@ -50,8 +50,12 @@ interface UIStore {
   setIsExecuting: (val: boolean) => void;
   clearResults: () => void;
   isPanelOpen: boolean;
+  isSaveModalOpen: boolean;
+  isQueryPreviewCollapsed: boolean;
   setPanelOpen: (val: boolean) => void;
+  setSaveModalOpen: (val: boolean) => void;
   togglePanel: () => void;
+  toggleQueryPreview: () => void;
   lastExecutedAt: number;
 }
 
@@ -90,6 +94,8 @@ export const useUIStore = create<UIStore>()((set, get) => ({
   executionResult: null,
   isExecuting: false,
   isPanelOpen: true,
+  isSaveModalOpen: false,
+  isQueryPreviewCollapsed: false,
 
   addToHistory: (entry) => {
     const newEntry: HistoryEntry = {
@@ -135,7 +141,7 @@ export const useUIStore = create<UIStore>()((set, get) => ({
     set((state) => {
       const newPresets = [...state.presets, newPreset];
       saveToStorage(PRESETS_KEY, newPresets);
-      return { presets: newPresets };
+      return { presets: newPresets, isSaveModalOpen: false };
     });
   },
 
@@ -161,11 +167,16 @@ export const useUIStore = create<UIStore>()((set, get) => ({
     lastExecutedAt: Date.now()
   })),
   triggerCopy: () => set((s) => ({ copyTrigger: s.copyTrigger + 1 })),
-  triggerSavePreset: () => set((s) => ({ savePresetTrigger: s.savePresetTrigger + 1 })),
+  triggerSavePreset: () => set((s) => ({ 
+    savePresetTrigger: s.savePresetTrigger + 1,
+    isSaveModalOpen: true 
+  })),
   markExecuted: () => set({ lastExecutedAt: Date.now() }),
   setExecutionResult: (result) => set({ executionResult: result }),
   setIsExecuting: (val) => set({ isExecuting: val }),
   clearResults: () => set({ executionResult: null }),
   setPanelOpen: (val) => set({ isPanelOpen: val }),
+  setSaveModalOpen: (val) => set({ isSaveModalOpen: val }),
   togglePanel: () => set((s) => ({ isPanelOpen: !s.isPanelOpen })),
+  toggleQueryPreview: () => set((s) => ({ isQueryPreviewCollapsed: !s.isQueryPreviewCollapsed })),
 }));
