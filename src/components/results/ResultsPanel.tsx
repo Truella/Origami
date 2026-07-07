@@ -221,7 +221,7 @@ export default function ResultsPanel() {
 					<>
 						<div className="flex-1 overflow-hidden">
 							<ResultsTable
-								rows={pagedRows}
+								rows={sortedResults}
 								schemaKey={activeSchema}
 								sortColumn={sortColumn}
 								sortDirection={sortDirection}
