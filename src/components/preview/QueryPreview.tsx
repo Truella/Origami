@@ -9,6 +9,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
 	Copy01Icon,
 	AlertCircleIcon,
+	Download01Icon,
 LayoutRightIcon,
 } from "@hugeicons/core-free-icons";
 import {
@@ -60,6 +61,27 @@ export default function QueryPreview() {
     }, 1500);
   }, [activeTab, sqlOutput, mongoOutput, jsonOutput]);
 
+  const handleExport = useCallback(() => {
+    let text = ''
+    let ext = '.json'
+    if (activeTab === 'sql') {
+      text = sqlOutput
+      ext = '.sql'
+    } else if (activeTab === 'mongo') {
+      text = JSON.stringify(mongoOutput, null, 2)
+    } else if (activeTab === 'json') {
+      text = JSON.stringify(jsonOutput, null, 2)
+    }
+    if (!text) return
+    const blob = new Blob([text], { type: 'text/plain' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `query-${activeTab}-${Date.now()}${ext}`
+    a.click()
+    URL.revokeObjectURL(url)
+  }, [activeTab, sqlOutput, mongoOutput, jsonOutput])
+
   // Handle keyboard shortcut trigger
   useEffect(() => {
     if (copyTrigger > 0) {
@@ -109,8 +131,19 @@ export default function QueryPreview() {
 
         <button
           type="button"
+          onClick={handleExport}
+          className="ml-auto text-text-tertiary hover:text-text-primary transition-colors text-xs flex items-center gap-1.5"
+        >
+          <HugeiconsIcon icon={Download01Icon} size={14} strokeWidth={1.5} />
+          <span>Export</span>
+        </button>
+
+        <div className="w-px h-4 bg-border mx-2" />
+
+        <button
+          type="button"
           onClick={handleCopy}
-          className="ml-auto text-text-tertiary hover:text-text-primary transition-colors text-xs flex items-center gap-1.5 mr-2"
+          className="text-text-tertiary hover:text-text-primary transition-colors text-xs flex items-center gap-1.5 mr-2"
         >
           <HugeiconsIcon icon={Copy01Icon} size={14} strokeWidth={1.5} />
           <span>{copied ? "Copied!" : "Copy"}</span>
