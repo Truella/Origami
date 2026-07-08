@@ -1,11 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import SubPageHeader from '@/components/builder/SubPageHeader'
 import { useUIStore } from '@/store/uiStore'
+import { exportPresets, importPresets } from '@/lib/queryEngine/serializer'
+import type { ImportError } from '@/lib/queryEngine/types'
+import type { PresetData } from '@/lib/queryEngine/serializer'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { BookmarkIcon, Delete02Icon, ArrowRight01Icon, PlusSignIcon } from '@hugeicons/core-free-icons'
+import { BookmarkIcon, Delete02Icon, ArrowRight01Icon, PlusSignIcon, Download01Icon, Upload01Icon } from '@hugeicons/core-free-icons'
 
 const SCHEMA_BADGE_COLORS: Record<string, string> = {
   users:    'text-blue-400 bg-blue-400/10 border-blue-400/20',
@@ -27,6 +30,62 @@ export default function PresetsPage() {
 
   const [isSaving, setIsSaving] = useState(false)
   const [presetName, setPresetName] = useState('')
+  const [importMessage, setImportMessage] = useState<string | null>(null)
+  const [importMessageType, setImportMessageType] = useState<'error' | 'success'>('error')
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const handleExportAll = () => {
+    const json = exportPresets(presets)
+    const blob = new Blob([json], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `forge-presets-${Date.now()}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      const text = event.target?.result as string
+      const result = importPresets(text)
+
+      const err = result as ImportError
+      if (err.type === 'ImportError') {
+        setImportMessage(err.message)
+        setImportMessageType('error')
+        setTimeout(() => setImportMessage(null), 4000)
+        return
+      }
+
+      const imported = result as PresetData[]
+      const existingIds = new Set(presets.map(p => p.id))
+      const newPresets = imported.filter(p => !existingIds.has(p.id))
+
+      if (newPresets.length === 0) {
+        setImportMessage('All presets already exist — nothing new to import.')
+        setImportMessageType('success')
+        setTimeout(() => setImportMessage(null), 4000)
+        return
+      }
+
+      const merged = [...presets, ...newPresets]
+      localStorage.setItem('forge-presets', JSON.stringify(merged))
+      useUIStore.setState({ presets: merged })
+
+      setImportMessage(`Imported ${newPresets.length} preset${newPresets.length !== 1 ? 's' : ''}.`)
+      setImportMessageType('success')
+      setTimeout(() => setImportMessage(null), 4000)
+    }
+    reader.readAsText(file)
+
+    // Reset input so re-selecting the same file triggers onChange again
+    e.target.value = ''
+  }
 
   const handleSave = () => {
     if (!presetName.trim()) return
@@ -47,8 +106,8 @@ export default function PresetsPage() {
         description="Save and reload your most useful queries."
       />
 
-      {/* Save current query bar */}
-      <div className="px-6 py-3 border-b border-border shrink-0">
+      {/* Save / Export / Import bar */}
+      <div className="px-6 py-3 border-b border-border shrink-0 space-y-2">
         {!isSaving ? (
           <button
             onClick={() => setIsSaving(true)}
@@ -81,6 +140,42 @@ export default function PresetsPage() {
             >
               Cancel
             </button>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2">
+          {presets.length > 0 && (
+            <button
+              onClick={handleExportAll}
+              className="flex items-center gap-1.5 text-xs text-text-secondary hover:text-text-primary border border-border hover:border-text-secondary rounded-md px-3 py-1.5 transition-colors cursor-pointer"
+            >
+              <HugeiconsIcon icon={Download01Icon} size={14} strokeWidth={1.5} />
+              Export All
+            </button>
+          )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            onChange={handleImport}
+            className="hidden"
+          />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="flex items-center gap-1.5 text-xs text-text-secondary hover:text-text-primary border border-border hover:border-text-secondary rounded-md px-3 py-1.5 transition-colors cursor-pointer"
+          >
+            <HugeiconsIcon icon={Upload01Icon} size={14} strokeWidth={1.5} />
+            Import
+          </button>
+        </div>
+
+        {importMessage && (
+          <div className={`px-3 py-1.5 text-xs rounded ${
+            importMessageType === 'error'
+              ? 'bg-danger-subtle border border-danger text-danger'
+              : 'bg-success/10 border border-success text-success'
+          }`}>
+            {importMessageType === 'error' ? 'Import Error: ' : ''}{importMessage}
           </div>
         )}
       </div>
