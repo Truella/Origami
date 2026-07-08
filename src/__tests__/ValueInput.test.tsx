@@ -2,6 +2,7 @@ import React from 'react'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import ValueInput from '@/components/builder/ValueInput'
+import type { FieldType } from '@/lib/queryEngine/types'
 import '@testing-library/jest-dom'
 
 describe('ValueInput', () => {
@@ -34,11 +35,11 @@ describe('ValueInput', () => {
   })
 
   describe('no-value operators', () => {
-    it.each(['isNull', 'isNotNull'])('returns null for %s operator', (operator) => {
+    it.each(['isNull' as const, 'isNotNull' as const])('returns null for %s operator', (operator) => {
       const { container } = render(
         <ValueInput
           fieldType="string"
-          operator={operator as any}
+          operator={operator}
           value=""
           onChange={onChange}
         />,
@@ -453,12 +454,11 @@ describe('ValueInput', () => {
     it('returns null for unknown field type', () => {
       const { container } = render(
         <ValueInput
-          fieldType={'unknown' as any}
+          fieldType={'unknown' as FieldType}
           operator="equals"
           value=""
           onChange={onChange}
-        />,
-      )
+        />)
 
       expect(container.innerHTML).toBe('')
     })

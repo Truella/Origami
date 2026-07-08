@@ -135,10 +135,6 @@ export default function ResultsPanel() {
     });
   }, [executionResult, sortColumn, sortDirection, activeSchema]);
 
-  const pagedRows = useMemo(() => {
-    return sortedResults.slice((currentPage - 1) * 10, currentPage * 10);
-  }, [sortedResults, currentPage]);
-
   const totalPages = Math.ceil(sortedResults.length / 10);
   
   const hasExecuted = !!executionResult;

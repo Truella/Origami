@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { generateSQL, generateMongo, generateJSONFilter } from '@/lib/queryEngine/generator'
 import { createEmptyTree, updateRule, addRule, addGroup } from '@/lib/utils/nodeHelpers'
-import type { QueryTree } from '@/lib/queryEngine/types'
+import type { GroupNode, QueryTree } from '@/lib/queryEngine/types'
 
 describe('generateSQL', () => {
   it('Single equals rule -> SELECT * FROM records WHERE name = \'Alice\'', () => {
@@ -280,12 +280,10 @@ describe('generateMongo nested groups', () => {
     tree = updateRule(tree, tree.children[0].id, { field: 'age', operator: 'greaterThan', value: 18 })
 
     tree = addGroup(tree, tree.id)
-    const nestedGroupId = tree.children[1].id
-    tree = addRule(tree, nestedGroupId)
-    const group1Rule1Id = tree.children[1].children[0].id
-    const group1Rule2Id = tree.children[1].children[1].id
-    tree = updateRule(tree, group1Rule1Id, { field: 'status', operator: 'equals', value: 'active' })
-    tree = updateRule(tree, group1Rule2Id, { field: 'name', operator: 'equals', value: 'Alice' })
+    tree = addRule(tree, (tree.children[1] as GroupNode).id)
+    const nestedGroup = tree.children[1] as GroupNode
+    tree = updateRule(tree, nestedGroup.children[0].id, { field: 'status', operator: 'equals', value: 'active' })
+    tree = updateRule(tree, nestedGroup.children[1].id, { field: 'name', operator: 'equals', value: 'Alice' })
 
     expect(generateMongo(tree)).toEqual({
       $and: [
@@ -321,12 +319,10 @@ describe('generateJSONFilter', () => {
     tree = updateRule(tree, tree.children[0].id, { field: 'age', operator: 'greaterThan', value: 18 })
 
     tree = addGroup(tree, tree.id)
-    const nestedGroupId = tree.children[1].id
-    tree = addRule(tree, nestedGroupId)
-    const group1Rule1Id = tree.children[1].children[0].id
-    const group1Rule2Id = tree.children[1].children[1].id
-    tree = updateRule(tree, group1Rule1Id, { field: 'status', operator: 'equals', value: 'active' })
-    tree = updateRule(tree, group1Rule2Id, { field: 'name', operator: 'equals', value: 'Alice' })
+    tree = addRule(tree, (tree.children[1] as GroupNode).id)
+    const nestedGroup = tree.children[1] as GroupNode
+    tree = updateRule(tree, nestedGroup.children[0].id, { field: 'status', operator: 'equals', value: 'active' })
+    tree = updateRule(tree, nestedGroup.children[1].id, { field: 'name', operator: 'equals', value: 'Alice' })
 
     expect(generateJSONFilter(tree)).toEqual({
       $logic: 'AND',
