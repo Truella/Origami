@@ -10,6 +10,7 @@ import { generateSQL } from "@/lib/queryEngine/generator";
 import ResultsTable from "./ResultsTable";
 import EmptyState from "./EmptyState";
 import { SCHEMAS } from "@/lib/schemas";
+import { toCSV, toJSON } from "@/lib/utils/exportResults";
 
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PlayIcon, ArrowLeft01Icon, ArrowRight01Icon, LayoutRightIcon } from "@hugeicons/core-free-icons";
@@ -104,6 +105,30 @@ export default function ResultsPanel() {
     [],
   );
 
+  const handleExportCSV = useCallback(() => {
+    if (!executionResult) return
+    const csv = toCSV(executionResult.rows)
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `query-results-${Date.now()}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }, [executionResult])
+
+  const handleExportJSON = useCallback(() => {
+    if (!executionResult) return
+    const json = toJSON(executionResult.rows)
+    const blob = new Blob([json], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `query-results-${Date.now()}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }, [executionResult])
+
   const sortedResults = useMemo(() => {
     if (!executionResult) return [];
     const results = executionResult.rows;
@@ -176,12 +201,26 @@ export default function ResultsPanel() {
 
 				<div className="flex items-center gap-2">
 					{hasExecuted && (
-						<button
-							onClick={clearResults}
-							className="text-text-tertiary hover:text-text-primary text-xs px-3 py-1.5 rounded-md border border-border hover:border-text-secondary transition-colors"
-						>
-							Clear
-						</button>
+						<>
+							<button
+								onClick={handleExportCSV}
+								className="text-text-tertiary hover:text-text-primary text-xs px-3 py-1.5 rounded-md border border-border hover:border-text-secondary transition-colors"
+							>
+								CSV
+							</button>
+							<button
+								onClick={handleExportJSON}
+								className="text-text-tertiary hover:text-text-primary text-xs px-3 py-1.5 rounded-md border border-border hover:border-text-secondary transition-colors"
+							>
+								JSON
+							</button>
+							<button
+								onClick={clearResults}
+								className="text-text-tertiary hover:text-text-primary text-xs px-3 py-1.5 rounded-md border border-border hover:border-text-secondary transition-colors"
+							>
+								Clear
+							</button>
+						</>
 					)}
 					<button
 						onClick={handleExecute}
