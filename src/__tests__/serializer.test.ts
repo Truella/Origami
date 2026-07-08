@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { exportQuery, importQuery, isImportError } from '@/lib/queryEngine/serializer'
+import { exportQuery, importQuery, exportPresets, importPresets, isImportError } from '@/lib/queryEngine/serializer'
+import type { PresetData } from '@/lib/queryEngine/serializer'
 import { createEmptyTree } from '@/lib/utils/nodeHelpers'
 import type { ImportError } from '@/lib/queryEngine/types'
 
@@ -73,6 +74,88 @@ describe('serializer', () => {
       const result = importQuery(JSON.stringify(payload))
       expect(isImportError(result)).toBe(true)
       expect((result as ImportError).message).toBe('Maximum nesting depth (10) exceeded')
+    })
+  })
+
+  describe('exportPresets', () => {
+    it('produces "[]" for empty array', () => {
+      expect(exportPresets([])).toBe('[]')
+    })
+
+    it('produces valid JSON string with expected preset fields', () => {
+      const presets: PresetData[] = [
+        { id: 'p1', name: 'Test', tree: createEmptyTree(), schemaKey: 'users', createdAt: '2025-01-01' },
+      ]
+      const json = exportPresets(presets)
+      const parsed = JSON.parse(json)
+      expect(Array.isArray(parsed)).toBe(true)
+      expect(parsed).toHaveLength(1)
+      expect(parsed[0]).toHaveProperty('id', 'p1')
+      expect(parsed[0]).toHaveProperty('name', 'Test')
+      expect(parsed[0]).toHaveProperty('tree')
+      expect(parsed[0]).toHaveProperty('schemaKey', 'users')
+      expect(parsed[0]).toHaveProperty('createdAt')
+    })
+
+    it('round-trips through importPresets', () => {
+      const presets: PresetData[] = [
+        { id: 'p1', name: 'A', tree: createEmptyTree(), schemaKey: 'users', createdAt: '2025-01-01' },
+        { id: 'p2', name: 'B', tree: createEmptyTree(), schemaKey: 'orders', createdAt: '2025-01-02' },
+      ]
+      const json = exportPresets(presets)
+      const result = importPresets(json)
+      expect(Array.isArray(result)).toBe(true)
+      expect(result).toEqual(presets)
+    })
+  })
+
+  describe('importPresets', () => {
+    it('returns ImportError for empty string', () => {
+      const result = importPresets('')
+      expect((result as ImportError).type).toBe('ImportError')
+      expect((result as ImportError).message).toBe('Invalid JSON')
+    })
+
+    it('returns ImportError for non-JSON string', () => {
+      const result = importPresets('not json')
+      expect((result as ImportError).type).toBe('ImportError')
+    })
+
+    it('returns ImportError when top-level value is not an array', () => {
+      const result = importPresets('{"not":"an array"}')
+      expect((result as ImportError).type).toBe('ImportError')
+      expect((result as ImportError).message).toBe('Expected an array of presets')
+    })
+
+    it('returns ImportError when a preset is missing id', () => {
+      const malformed = [{ name: 'NoId', tree: createEmptyTree(), schemaKey: 'users', createdAt: '' }]
+      const result = importPresets(JSON.stringify(malformed))
+      expect((result as ImportError).type).toBe('ImportError')
+      expect((result as ImportError).message).toContain('missing required field: id')
+    })
+
+    it('returns ImportError when a preset is missing tree', () => {
+      const malformed = [{ id: 'p1', name: 'NoTree', schemaKey: 'users', createdAt: '' }]
+      const result = importPresets(JSON.stringify(malformed))
+      expect((result as ImportError).type).toBe('ImportError')
+      expect((result as ImportError).message).toContain('missing required field: tree')
+    })
+
+    it('returns ImportError when a preset has an invalid tree', () => {
+      const malformed = [{ id: 'p1', name: 'Bad', tree: { id: 'x', type: 'group' }, schemaKey: 'users', createdAt: '' }]
+      const result = importPresets(JSON.stringify(malformed))
+      expect((result as ImportError).type).toBe('ImportError')
+      expect((result as ImportError).message).toContain('Group missing children array')
+    })
+
+    it('parses a valid preset array (includes mix of ids)', () => {
+      const presets: PresetData[] = [
+        { id: 'p1', name: 'A', tree: createEmptyTree(), schemaKey: 'users', createdAt: '2025-01-01' },
+        { id: 'p2', name: 'B', tree: createEmptyTree(), schemaKey: 'orders', createdAt: '2025-01-02' },
+      ]
+      const result = importPresets(JSON.stringify(presets))
+      expect(Array.isArray(result)).toBe(true)
+      expect(result).toHaveLength(2)
     })
   })
 
