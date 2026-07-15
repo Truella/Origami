@@ -7,11 +7,24 @@ import type { Row, SchemaDefinition, SchemaKey } from '@/lib/queryEngine/types'
 interface SchemaStore {
   activeSchema: SchemaKey
   setActiveSchema: (key: SchemaKey) => void
+  datasetOverrides: Partial<Record<SchemaKey, Row[]>>
+  setActiveDataset: (key: SchemaKey, rows: Row[]) => void
+  resetDataset: (key: SchemaKey) => void
 }
 
 export const useSchemaStore = create<SchemaStore>((set) => ({
   activeSchema: 'users',
   setActiveSchema: (key) => set({ activeSchema: key }),
+  datasetOverrides: {},
+  setActiveDataset: (key, rows) =>
+    set((state) => ({
+      datasetOverrides: { ...state.datasetOverrides, [key]: rows },
+    })),
+  resetDataset: (key) =>
+    set((state) => {
+      const { [key]: _, ...rest } = state.datasetOverrides
+      return { datasetOverrides: rest }
+    }),
 }))
 
 export function useActiveSchemaDefinition(): SchemaDefinition {
@@ -21,5 +34,6 @@ export function useActiveSchemaDefinition(): SchemaDefinition {
 
 export function useActiveDataset(): Row[] {
   const activeSchema = useSchemaStore((s) => s.activeSchema)
-  return DATASETS[activeSchema]
+  const overrides = useSchemaStore((s) => s.datasetOverrides)
+  return overrides[activeSchema] ?? DATASETS[activeSchema]
 }
