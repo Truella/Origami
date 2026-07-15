@@ -82,7 +82,7 @@ function groupToSQL(group: GroupNode, depth: number): string {
 
 export function generateSQL(tree: QueryTree, tableName = "records"): string {
   const where = groupToSQL(tree, 0);
-  if (!where) return "";
+  if (!where) return `SELECT * FROM ${tableName}`;
   return `SELECT * FROM ${tableName} WHERE ${where}`;
 }
 

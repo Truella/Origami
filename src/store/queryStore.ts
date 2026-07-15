@@ -41,6 +41,8 @@ interface QueryStore {
   setLogic: (groupId: string, logic: LogicOperator) => void
   resetTree: () => void
   setTree: (tree: QueryTree) => void
+  clearValidationErrors: () => void
+  runValidation: (schema: SchemaDefinition) => void
   revalidate: (schema: SchemaDefinition) => void
   touchedNodes: Set<string>
   touchNode: (nodeId: string) => void
@@ -113,6 +115,16 @@ export const useQueryStore = create<QueryStore>()(
         state.tree = tree
         state.isDirty = true
         state.isTouched = true
+      }),
+
+    clearValidationErrors: () =>
+      set((state) => {
+        state.validationErrors = []
+      }),
+
+    runValidation: (schema) =>
+      set((state) => {
+        state.validationErrors = validateTree(state.tree, schema)
       }),
 
     revalidate: (schema) =>

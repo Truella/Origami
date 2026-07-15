@@ -21,8 +21,6 @@ import {
 
 import type { GroupNode, QueryNode } from "@/lib/queryEngine/types";
 import { useQueryStore } from "@/store/queryStore";
-import { useSchemaStore } from "@/store/schemaStore";
-import { SCHEMAS } from "@/lib/schemas";
 
 import RuleRow from "./RuleRow";
 
@@ -45,8 +43,7 @@ function findGroup(node: QueryNode, id: string): GroupNode | null {
 function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
   const group = useQueryStore((s) => findGroup(s.tree, groupId));
   const validationErrors = useQueryStore((s) => s.validationErrors);
-  const { addRule, addGroup, removeNode, setLogic, moveNode, touchNode, revalidate } = useQueryStore();
-  const activeSchema = useSchemaStore((s) => s.activeSchema);
+  const { addRule, addGroup, removeNode, setLogic, moveNode, touchNode, clearValidationErrors } = useQueryStore();
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const {
@@ -71,33 +68,33 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
     () => {
       setLogic(groupId, "AND");
       touchNode(groupId);
-      revalidate(SCHEMAS[activeSchema]);
+      clearValidationErrors();
     },
-    [setLogic, groupId, touchNode, revalidate, activeSchema],
+    [setLogic, groupId, touchNode, clearValidationErrors],
   );
   const handleSetOr = useCallback(
     () => {
       setLogic(groupId, "OR");
       touchNode(groupId);
-      revalidate(SCHEMAS[activeSchema]);
+      clearValidationErrors();
     },
-    [setLogic, groupId, touchNode, revalidate, activeSchema],
+    [setLogic, groupId, touchNode, clearValidationErrors],
   );
   const handleAddRule = useCallback(
     () => {
       addRule(groupId);
       touchNode(groupId);
-      revalidate(SCHEMAS[activeSchema]);
+      clearValidationErrors();
     },
-    [addRule, groupId, touchNode, revalidate, activeSchema],
+    [addRule, groupId, touchNode, clearValidationErrors],
   );
   const handleAddGroup = useCallback(
     () => {
       addGroup(groupId);
       touchNode(groupId);
-      revalidate(SCHEMAS[activeSchema]);
+      clearValidationErrors();
     },
-    [addGroup, groupId, touchNode, revalidate, activeSchema],
+    [addGroup, groupId, touchNode, clearValidationErrors],
   );
   const handleRemove = useCallback(
     () => removeNode(groupId),
@@ -111,10 +108,10 @@ function ConditionGroup({ groupId, depth, isDraggable }: ConditionGroupProps) {
         const newIndex = group.children.findIndex((c) => c.id === over.id);
         moveNode(String(active.id), groupId, newIndex);
         touchNode(groupId);
-        revalidate(SCHEMAS[activeSchema]);
+        clearValidationErrors();
       }
     },
-    [group, groupId, moveNode, touchNode, revalidate, activeSchema],
+    [group, groupId, moveNode, touchNode, clearValidationErrors],
   );
 
   if (!group) return null;

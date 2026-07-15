@@ -105,15 +105,15 @@ describe('generateSQL', () => {
     expect(generateSQL(tree)).toBe("SELECT * FROM records WHERE createdAt IS NOT NULL")
   })
 
-  it('Incomplete rule (no value) -> skipped from output', () => {
+  it('Incomplete rule (no value) -> returns base SELECT', () => {
     let tree = createEmptyTree()
     tree = updateRule(tree, tree.children[0].id, { field: 'name', operator: 'equals', value: '' })
-    expect(generateSQL(tree)).toBe("")
+    expect(generateSQL(tree)).toBe("SELECT * FROM records")
   })
 
-  it('Empty group (all rules incomplete) -> returns \'\'', () => {
+  it('Empty group (all rules incomplete) -> returns base SELECT', () => {
     const tree = createEmptyTree()
-    expect(generateSQL(tree)).toBe("")
+    expect(generateSQL(tree)).toBe("SELECT * FROM records")
   })
 
   it('Numeric value -> not quoted', () => {

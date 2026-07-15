@@ -35,7 +35,7 @@ function findRule(tree: import('@/lib/queryEngine/types').QueryTree, id: string)
 function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
   const rule = useQueryStore((s) => findRule(s.tree, ruleId))
   const validationErrors = useQueryStore((s) => s.validationErrors)
-  const { updateRule, removeNode, touchNode, revalidate } = useQueryStore()
+  const { updateRule, removeNode, touchNode, clearValidationErrors } = useQueryStore()
   const activeSchema = useSchemaStore((s) => s.activeSchema)
 
   const {
@@ -65,19 +65,19 @@ function RuleRow({ ruleId, isDraggable }: RuleRowProps) {
   function handleFieldChange(field: string) {
     updateRule(ruleId, { field, operator: 'equals', value: '' })
     touchNode(ruleId)
-    revalidate(SCHEMAS[activeSchema])
+    clearValidationErrors()
   }
 
   function handleOperatorChange(operator: RuleNode['operator']) {
     updateRule(ruleId, { operator, value: '' })
     touchNode(ruleId)
-    revalidate(SCHEMAS[activeSchema])
+    clearValidationErrors()
   }
 
   function handleValueChange(value: unknown, valueTo?: unknown) {
     updateRule(ruleId, { value, valueTo })
     touchNode(ruleId)
-    revalidate(SCHEMAS[activeSchema])
+    clearValidationErrors()
   }
 
   return (

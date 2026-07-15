@@ -149,6 +149,18 @@ export function moveNode(
 /**
  * Computes rule count, group count (excluding root), and max depth.
  */
+/**
+ * Returns true if any rule in the tree has a field selected.
+ * An empty/incomplete tree with no fields returns false.
+ */
+export function hasAnyFieldSelected(tree: QueryTree): boolean {
+  function walk(node: QueryNode): boolean {
+    if (node.type === 'rule') return node.field !== ''
+    return node.children.some(walk)
+  }
+  return walk(tree)
+}
+
 export function computeTreeStats(tree: QueryTree): {
   ruleCount: number
   groupCount: number
