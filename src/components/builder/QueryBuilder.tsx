@@ -8,6 +8,9 @@ import { useSchemaStore } from "@/store/schemaStore";
 import type { SchemaKey } from "@/lib/queryEngine/types";
 import { exportQuery, importQuery, isImportError } from "@/lib/queryEngine/serializer";
 import { useUIStore } from "@/store/uiStore";
+import { parseCSV, parseJSON } from "@/lib/queryEngine/datasetImporter";
+import { validateDataset } from "@/lib/queryEngine/datasetValidator";
+import type { DatasetValidationError } from "@/lib/queryEngine/datasetValidator";
 
 import ConditionGroup from "./ConditionGroup";
 import QueryStats from "./QueryStats";
@@ -18,10 +21,15 @@ export default function QueryBuilder() {
   const { resetTree, revalidate, setTree } = useQueryStore();
   const activeSchema = useSchemaStore((s) => s.activeSchema);
   const setActiveSchema = useSchemaStore((s) => s.setActiveSchema);
+  const datasetOverrides = useSchemaStore((s) => s.datasetOverrides);
+  const setActiveDataset = useSchemaStore((s) => s.setActiveDataset);
+  const resetDataset = useSchemaStore((s) => s.resetDataset);
   const triggerSavePreset = useUIStore((s) => s.triggerSavePreset);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const datasetFileInputRef = useRef<HTMLInputElement>(null);
   const [importErrorMessage, setImportError] = useState<string | null>(null);
+  const [datasetImportErrors, setDatasetImportErrors] = useState<DatasetValidationError[] | null>(null);
 
   useEffect(() => {
     if (importErrorMessage) {
@@ -41,6 +49,7 @@ export default function QueryBuilder() {
     (schemaKey: SchemaKey) => {
       setActiveSchema(schemaKey);
       resetTree();
+      setDatasetImportErrors(null);
     },
     [setActiveSchema, resetTree],
   );
@@ -93,6 +102,36 @@ export default function QueryBuilder() {
     [setTree, setActiveSchema],
   );
 
+  const handleDatasetImport = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const text = event.target?.result as string;
+        const parsed = file.name.endsWith('.csv') ? parseCSV(text) : parseJSON(text);
+
+        if (!Array.isArray(parsed)) {
+          setDatasetImportErrors([{ rowIndex: -1, field: '', message: parsed.message }]);
+          return;
+        }
+
+        const errors = validateDataset(parsed, SCHEMAS[activeSchema]);
+        if (errors.length > 0) {
+          setDatasetImportErrors(errors);
+          return;
+        }
+
+        setActiveDataset(activeSchema, parsed);
+        setDatasetImportErrors(null);
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    },
+    [activeSchema, setActiveDataset],
+  );
+
   return (
 		<div className="space-y-4">
 			{/* Toolbar */}
@@ -117,6 +156,15 @@ export default function QueryBuilder() {
 								{key.charAt(0).toUpperCase() + key.slice(1)}
 							</button>
 						))}
+						{datasetOverrides[activeSchema] && (
+							<button
+								type="button"
+								onClick={() => resetDataset(activeSchema)}
+								className="text-xs text-danger hover:text-danger/80 transition-colors cursor-pointer ml-2"
+							>
+								Reset to sample data
+							</button>
+						)}
 					</div>
 
 					<span className="px-2 py-0.5 bg-surface-elevated border border-border rounded text-text-secondary text-xs">
@@ -163,13 +211,38 @@ export default function QueryBuilder() {
 					>
 						Reset Query
 					</button>
+
+					<button
+						type="button"
+						onClick={() => datasetFileInputRef.current?.click()}
+						className="px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+					>
+						Import Dataset
+					</button>
+					<input
+						type="file"
+						ref={datasetFileInputRef}
+						onChange={handleDatasetImport}
+						accept=".csv,.json"
+						className="hidden"
+					/>
 				</div>
 			</div>
 
-			{/* Error Message */}
+			{/* Error Messages */}
 			{importErrorMessage && (
 				<div className="px-4 py-2 bg-danger-subtle border border-danger text-danger text-xs rounded animate-in fade-in slide-in-from-top-1 duration-200">
 					Import Error: {importErrorMessage}
+				</div>
+			)}
+			{datasetImportErrors && datasetImportErrors.length > 0 && (
+				<div className="px-4 py-2 bg-danger-subtle border border-danger text-danger text-xs rounded animate-in fade-in slide-in-from-top-1 duration-200">
+					<p className="font-medium mb-1">Dataset Import Error{datasetImportErrors.length > 1 ? 's' : ''}:</p>
+					<ul className="list-disc list-inside space-y-0.5">
+						{datasetImportErrors.map((err, i) => (
+							<li key={i}>{err.message}</li>
+						))}
+					</ul>
 				</div>
 			)}
 
