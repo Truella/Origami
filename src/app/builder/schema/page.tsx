@@ -3,8 +3,10 @@
 import { useState } from 'react'
 import SubPageHeader from '@/components/builder/SubPageHeader'
 import { SCHEMAS } from '@/lib/schemas'
+import { DATASETS } from '@/lib/mockData'
 import { OPERATOR_MAP, OPERATOR_LABELS } from '@/lib/utils/operators'
 import { SchemaKey } from '@/lib/queryEngine/types'
+import { useDatasetImport } from '@/hooks/useDatasetImport'
 
 const SCHEMA_TABS: { key: SchemaKey; label: string }[] = [
   { key: 'users',    label: 'Users' },
@@ -25,6 +27,7 @@ const TYPE_COLORS: Record<string, string> = {
 export default function SchemaPage() {
   const [activeTab, setActiveTab] = useState<SchemaKey>('users')
   const schema = SCHEMAS[activeTab]
+  const { handleFile: handleDatasetImport, fileInputRef: datasetFileInputRef, errors: datasetImportErrors } = useDatasetImport(activeTab)
 
   return (
     <div className="flex flex-col h-full">
@@ -98,6 +101,60 @@ export default function SchemaPage() {
             ))}
           </tbody>
         </table>
+
+        {/* Import Guide */}
+        <div className="mt-8 border-t border-border pt-6">
+          <h3 className="text-sm font-semibold text-text-primary mb-3">Import Guide</h3>
+          <p className="text-xs text-text-secondary mb-4">
+            Accepted formats: <span className="font-mono text-text-primary">.csv</span> and <span className="font-mono text-text-primary">.json</span>
+          </p>
+
+          <h4 className="text-xs font-medium text-text-secondary uppercase tracking-wide mb-2">Required Fields</h4>
+          <div className="flex flex-wrap gap-2 mb-4">
+            {Object.entries(schema).map(([fieldKey, fieldDef]) => (
+              <span
+                key={fieldKey}
+                className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded border bg-surface"
+              >
+                <span className="font-mono text-text-primary">{fieldKey}</span>
+                <span className={`inline-flex items-center text-xs font-medium px-1.5 py-0.5 rounded border ${TYPE_COLORS[fieldDef.type]}`}>
+                  {fieldDef.type}
+                </span>
+              </span>
+            ))}
+          </div>
+
+          <h4 className="text-xs font-medium text-text-secondary uppercase tracking-wide mb-2">Example Row</h4>
+          <pre className="text-xs bg-surface-elevated border border-border rounded p-3 overflow-x-auto text-text-secondary leading-relaxed">
+{JSON.stringify(DATASETS[activeTab][0], null, 2)}
+          </pre>
+
+          <button
+            type="button"
+            onClick={() => datasetFileInputRef.current?.click()}
+            className="mt-4 px-3 py-1.5 bg-transparent border border-border text-text-secondary text-sm rounded-md hover:border-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+          >
+            Import Dataset
+          </button>
+          <input
+            type="file"
+            ref={datasetFileInputRef}
+            onChange={handleDatasetImport}
+            accept=".csv,.json"
+            className="hidden"
+          />
+
+          {datasetImportErrors && datasetImportErrors.length > 0 && (
+            <div className="mt-3 px-4 py-2 bg-danger-subtle border border-danger text-danger text-xs rounded">
+              <p className="font-medium mb-1">Dataset Import Error{datasetImportErrors.length > 1 ? 's' : ''}:</p>
+              <ul className="list-disc list-inside space-y-0.5">
+                {datasetImportErrors.map((err, i) => (
+                  <li key={i}>{err.message}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

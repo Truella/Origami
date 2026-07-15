@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useCallback } from "react"
+import React, { useState, useCallback, useEffect } from "react"
 import { usePathname } from 'next/navigation'
 import { useUIStore } from "@/store/uiStore"
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts"
@@ -16,9 +16,12 @@ import Link from "next/link"
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const isBuilder = pathname.startsWith('/builder')
-  
+  const isBuilderMain = pathname === '/builder'
+  const setPanelOpen = useUIStore((s) => s.setPanelOpen)
+
   const [helpModalOpen, setHelpModalOpen] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const { triggerExecute, triggerCopy, triggerSavePreset } = useUIStore()
 
   const handleExecute = useCallback(() => {
@@ -39,6 +42,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   const toggleMobileMenu = () => setIsMobileOpen(!isMobileOpen)
   const closeMobileMenu = () => setIsMobileOpen(false)
+
+  // Close bottom panel when navigating away from exact /builder route
+  useEffect(() => {
+    if (!isBuilderMain) {
+      setPanelOpen(false)
+    }
+  }, [isBuilderMain, setPanelOpen])
 
   useKeyboardShortcuts({
     onExecute: handleExecute,
@@ -70,20 +80,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
     <div className="flex h-screen overflow-hidden max-w-[1600px] mx-auto w-full">
-    <Sidebar isMobileOpen={isMobileOpen} onMobileClose={closeMobileMenu} onOpenShortcuts={handleOpenHelp} />
+    <Sidebar isMobileOpen={isMobileOpen} onMobileClose={closeMobileMenu} onOpenShortcuts={handleOpenHelp} isCollapsed={isSidebarCollapsed} onCollapseChange={setIsSidebarCollapsed} />
         <main className="flex-1 flex flex-col overflow-hidden">
           {/* Desktop Header */}
           <header className="hidden md:flex h-12 bg-surface border-b border-border items-center justify-between px-4 shrink-0">
-            <Link href="/" className="text-sm font-semibold text-text-primary tracking-tight hover:opacity-80 transition-opacity cursor-pointer">
-              Origami
-            </Link>
+            {isSidebarCollapsed && (
+              <Link href="/" className="text-sm font-semibold text-text-primary tracking-tight hover:opacity-80 transition-opacity cursor-pointer">
+                Origami
+              </Link>
+            )}
+            {!isSidebarCollapsed && <div />}
             <ThemeToggle />
           </header>
           <div className="flex-1 overflow-hidden flex flex-col">
             <section className="flex-1 overflow-y-auto p-6">
               {children}
             </section>
-            <BottomPanel />
+            {isBuilderMain && <BottomPanel />}
           </div>
         </main>
       </div>

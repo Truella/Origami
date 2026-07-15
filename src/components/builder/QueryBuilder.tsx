@@ -8,28 +8,24 @@ import { useSchemaStore } from "@/store/schemaStore";
 import type { SchemaKey } from "@/lib/queryEngine/types";
 import { exportQuery, importQuery, isImportError } from "@/lib/queryEngine/serializer";
 import { useUIStore } from "@/store/uiStore";
-import { parseCSV, parseJSON } from "@/lib/queryEngine/datasetImporter";
-import { validateDataset } from "@/lib/queryEngine/datasetValidator";
-import type { DatasetValidationError } from "@/lib/queryEngine/datasetValidator";
+import { useDatasetImport } from "@/hooks/useDatasetImport";
 
 import ConditionGroup from "./ConditionGroup";
 import QueryStats from "./QueryStats";
+import SchemaDropdown from "./SchemaDropdown";
 
 export default function QueryBuilder() {
   const tree = useQueryStore((s) => s.tree);
-  const isTouched = useQueryStore((s) => s.isTouched);
-  const { resetTree, revalidate, setTree } = useQueryStore();
+  const { resetTree, setTree } = useQueryStore();
   const activeSchema = useSchemaStore((s) => s.activeSchema);
   const setActiveSchema = useSchemaStore((s) => s.setActiveSchema);
   const datasetOverrides = useSchemaStore((s) => s.datasetOverrides);
-  const setActiveDataset = useSchemaStore((s) => s.setActiveDataset);
   const resetDataset = useSchemaStore((s) => s.resetDataset);
   const triggerSavePreset = useUIStore((s) => s.triggerSavePreset);
+  const { handleFile: handleDatasetImport, fileInputRef: datasetFileInputRef, errors: datasetImportErrors, clearErrors: clearDatasetImportErrors } = useDatasetImport(activeSchema);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const datasetFileInputRef = useRef<HTMLInputElement>(null);
   const [importErrorMessage, setImportError] = useState<string | null>(null);
-  const [datasetImportErrors, setDatasetImportErrors] = useState<DatasetValidationError[] | null>(null);
 
   useEffect(() => {
     if (importErrorMessage) {
@@ -38,20 +34,13 @@ export default function QueryBuilder() {
     }
   }, [importErrorMessage]);
 
-  // Auto-revalidate whenever the tree or schema changes, but only if touched
-  useEffect(() => {
-    if (isTouched) {
-      revalidate(SCHEMAS[activeSchema]);
-    }
-  }, [tree, activeSchema, revalidate, isTouched]);
-
   const handleSchemaChange = useCallback(
     (schemaKey: SchemaKey) => {
       setActiveSchema(schemaKey);
       resetTree();
-      setDatasetImportErrors(null);
+      clearDatasetImportErrors();
     },
-    [setActiveSchema, resetTree],
+    [setActiveSchema, resetTree, clearDatasetImportErrors],
   );
 
   const handleReset = useCallback(() => {
@@ -102,74 +91,27 @@ export default function QueryBuilder() {
     [setTree, setActiveSchema],
   );
 
-  const handleDatasetImport = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const text = event.target?.result as string;
-        const parsed = file.name.endsWith('.csv') ? parseCSV(text) : parseJSON(text);
-
-        if (!Array.isArray(parsed)) {
-          setDatasetImportErrors([{ rowIndex: -1, field: '', message: parsed.message }]);
-          return;
-        }
-
-        const errors = validateDataset(parsed, SCHEMAS[activeSchema]);
-        if (errors.length > 0) {
-          setDatasetImportErrors(errors);
-          return;
-        }
-
-        setActiveDataset(activeSchema, parsed);
-        setDatasetImportErrors(null);
-      };
-      reader.readAsText(file);
-      e.target.value = "";
-    },
-    [activeSchema, setActiveDataset],
-  );
-
   return (
 		<div className="space-y-4">
 			{/* Toolbar */}
 			<div className="flex items-center justify-between bg-surface border border-border p-3 rounded-lg gap-3 flex-wrap">
 				<div className="flex items-center gap-3">
-					{/* Schema pill tabs */}
-					<div
-						className="flex items-center gap-2"
-						data-testid="schema-selector"
-					>
-						{(Object.keys(SCHEMAS) as SchemaKey[]).map((key) => (
-							<button
-								key={key}
-								data-testid={`schema-tab-${key}`}
-								onClick={() => handleSchemaChange(key)}
-								className={`text-xs font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
-									activeSchema === key
-										? "bg-accent text-accent-foreground"
-										: "text-text-secondary hover:text-text-primary"
-								}`}
-							>
-								{key.charAt(0).toUpperCase() + key.slice(1)}
-							</button>
-						))}
-						{datasetOverrides[activeSchema] && (
-							<button
-								type="button"
-								onClick={() => resetDataset(activeSchema)}
-								className="text-xs text-danger hover:text-danger/80 transition-colors cursor-pointer ml-2"
-							>
-								Reset to sample data
-							</button>
-						)}
-					</div>
+					<SchemaDropdown value={activeSchema} onChange={handleSchemaChange} />
 
-					<span className="px-2 py-0.5 bg-surface-elevated border border-border rounded text-text-secondary text-xs">
+					<span className="px-2 py-0.5 bg-surface-elevated border border-border rounded text-text-secondary text-xs flex items-center gap-1.5">
+						<span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
 						Active Schema: {activeSchema}
 					</span>
+
+					{datasetOverrides[activeSchema] && (
+						<button
+							type="button"
+							onClick={() => resetDataset(activeSchema)}
+							className="text-xs text-danger hover:text-danger/80 transition-colors cursor-pointer"
+						>
+							Reset to sample data
+						</button>
+					)}
 				</div>
 
 				<div className="flex items-center gap-2">

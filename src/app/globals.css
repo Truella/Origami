@@ -122,4 +122,29 @@
 	kbd {
 		font-family: var(--font-geist-mono), monospace;
 	}
+
+	/* Scrollbar — webkit */
+	*::-webkit-scrollbar {
+		width: 6px;
+		height: 6px;
+	}
+
+	*::-webkit-scrollbar-track {
+		background: var(--border-subtle);
+	}
+
+	*::-webkit-scrollbar-thumb {
+		background: var(--border);
+		border-radius: 3px;
+	}
+
+	*::-webkit-scrollbar-thumb:hover {
+		background: var(--text-tertiary);
+	}
+
+	/* Scrollbar — Firefox */
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: var(--border) var(--border-subtle);
+	}
 }

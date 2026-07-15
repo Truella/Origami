@@ -6,11 +6,11 @@ import { useSchemaStore } from "@/store/schemaStore";
 import { useUIStore } from "@/store/uiStore";
 import { executeQuery } from "@/lib/queryEngine/executor";
 import { DATASETS } from "@/lib/mockData";
-import { generateSQL } from "@/lib/queryEngine/generator";
 import ResultsTable from "./ResultsTable";
 import EmptyState from "./EmptyState";
 import { SCHEMAS } from "@/lib/schemas";
 import { toCSV, toJSON } from "@/lib/utils/exportResults";
+import { hasAnyFieldSelected } from "@/lib/utils/nodeHelpers";
 
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PlayIcon, ArrowLeft01Icon, ArrowRight01Icon, LayoutRightIcon } from "@hugeicons/core-free-icons";
@@ -22,6 +22,8 @@ export default function ResultsPanel() {
 
   const tree = useQueryStore((s) => s.tree);
   const validationErrors = useQueryStore((s) => s.validationErrors);
+  const runValidation = useQueryStore((s) => s.runValidation);
+  const clearValidationErrors = useQueryStore((s) => s.clearValidationErrors);
   const activeSchema = useSchemaStore((s) => s.activeSchema);
   
   // Use specific selectors for stability and to prevent unnecessary re-renders
@@ -38,8 +40,7 @@ export default function ResultsPanel() {
   
   const lastProcessedTrigger = useRef(0);
 
-  const sqlOutput = useMemo(() => generateSQL(tree, activeSchema), [tree, activeSchema]);
-  const isTreeValid = validationErrors.length === 0 && !!sqlOutput;
+  const isTreeValid = validationErrors.length === 0;
 
   // Use a ref to track the last schema/result state to reset pagination when results change
   const lastResultRef = useRef(executionResult);
@@ -55,7 +56,16 @@ export default function ResultsPanel() {
 
 
   const handleExecute = useCallback(async () => {
-    if (!isTreeValid) return;
+    // Check for filters first — empty queries bypass validation entirely
+    const hasFilters = hasAnyFieldSelected(tree);
+
+    if (!hasFilters) {
+      clearValidationErrors();
+    } else {
+      runValidation(SCHEMAS[activeSchema]);
+      const errors = useQueryStore.getState().validationErrors;
+      if (errors.length > 0) return;
+    }
 
     setIsExecuting(true);
     // Simulated async delay
@@ -84,17 +94,17 @@ export default function ResultsPanel() {
     
     // Trigger pulse animation in preview
     markExecuted();
-  }, [isTreeValid, tree, activeSchema, addToHistory, markExecuted, setExecutionResult, setIsExecuting]);
+  }, [tree, activeSchema, addToHistory, markExecuted, setExecutionResult, setIsExecuting, runValidation, clearValidationErrors]);
 
   // Handle keyboard shortcut trigger
   useEffect(() => {
-    if (executeTrigger > lastProcessedTrigger.current && isTreeValid && !isExecuting) {
+    if (executeTrigger > lastProcessedTrigger.current && !isExecuting) {
       lastProcessedTrigger.current = executeTrigger;
       // Use a small timeout to escape the current render cycle
       const timer = setTimeout(() => handleExecute(), 0);
       return () => clearTimeout(timer);
     }
-  }, [executeTrigger, isTreeValid, isExecuting, handleExecute]);
+  }, [executeTrigger, isExecuting, handleExecute]);
 
   const handleSortChange = useCallback(
     (column: string | null, direction: "asc" | "desc" | null) => {

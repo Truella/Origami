@@ -95,6 +95,8 @@ interface SidebarProps {
   isMobileOpen?: boolean
   onMobileClose?: () => void
   onOpenShortcuts?: () => void
+  isCollapsed?: boolean
+  onCollapseChange?: (collapsed: boolean) => void
 }
 
 function useIsMounted() {
@@ -105,8 +107,7 @@ function useIsMounted() {
   )
 }
 
-export default function Sidebar({ isMobileOpen = false, onMobileClose, onOpenShortcuts }: SidebarProps) {
-  const [isCollapsed, setIsCollapsed] = useState(false)
+export default function Sidebar({ isMobileOpen = false, onMobileClose, onOpenShortcuts, isCollapsed = false, onCollapseChange }: SidebarProps) {
   const { theme, setTheme } = useTheme()
   const mounted = useIsMounted()
   const pathname = usePathname()
@@ -118,7 +119,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose, onOpenSho
   }
 
   const toggleCollapse = () => {
-    setIsCollapsed(!isCollapsed)
+    onCollapseChange?.(!isCollapsed)
   }
 
   if (!mounted) return null

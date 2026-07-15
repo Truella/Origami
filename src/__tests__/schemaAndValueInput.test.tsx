@@ -19,6 +19,10 @@ describe('Schema Switching and ValueInput', () => {
   it('Switching schema selector to "orders" -> field selector shows order fields (not user fields)', () => {
     render(<QueryBuilder />)
     
+    // Open the schema dropdown by clicking the trigger button inside
+    const dropdownTrigger = screen.getByTestId('schema-selector').querySelector('button')!
+    fireEvent.click(dropdownTrigger)
+    
     const ordersTab = screen.getByTestId('schema-tab-orders')
     fireEvent.click(ordersTab)
     
@@ -33,6 +37,10 @@ describe('Schema Switching and ValueInput', () => {
     // Add a second rule to root
     fireEvent.click(screen.getByTestId('add-rule'))
     expect(screen.getAllByTestId('rule-row')).toHaveLength(2)
+    
+    // Open the schema dropdown by clicking the trigger button inside
+    const dropdownTrigger = screen.getByTestId('schema-selector').querySelector('button')!
+    fireEvent.click(dropdownTrigger)
     
     const productsTab = screen.getByTestId('schema-tab-products')
     fireEvent.click(productsTab)
