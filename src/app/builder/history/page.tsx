@@ -18,9 +18,11 @@ function formatDate(iso: string) {
 }
 
 const SCHEMA_BADGE_COLORS: Record<string, string> = {
-  users:    'text-blue-400 bg-blue-400/10 border-blue-400/20',
-  orders:   'text-purple-400 bg-purple-400/10 border-purple-400/20',
-  products: 'text-success bg-success/10 border-success/20',
+  users:     'text-blue-400 bg-blue-400/10 border-blue-400/20',
+  orders:    'text-purple-400 bg-purple-400/10 border-purple-400/20',
+  products:  'text-success bg-success/10 border-success/20',
+  employees: 'text-amber-400 bg-amber-400/10 border-amber-400/20',
+  books:     'text-rose-400 bg-rose-400/10 border-rose-400/20',
 }
 
 export default function HistoryPage() {

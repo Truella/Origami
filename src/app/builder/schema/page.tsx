@@ -10,6 +10,8 @@ const SCHEMA_TABS: { key: SchemaKey; label: string }[] = [
   { key: 'users',    label: 'Users' },
   { key: 'orders',   label: 'Orders' },
   { key: 'products', label: 'Products' },
+  { key: 'employees', label: 'Employees' },
+  { key: 'books',    label: 'Books' },
 ]
 
 const TYPE_COLORS: Record<string, string> = {
