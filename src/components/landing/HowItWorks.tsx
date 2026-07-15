@@ -3,6 +3,21 @@
 import { motion } from 'framer-motion'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Database01Icon, FilterIcon, PlayIcon } from '@hugeicons/core-free-icons'
+import { SCHEMAS } from '@/lib/schemas'
+import type { SchemaKey } from '@/lib/queryEngine/types'
+
+function capitalize(key: string) {
+  return key.charAt(0).toUpperCase() + key.slice(1)
+}
+
+function schemaList(): string {
+  const keys = Object.keys(SCHEMAS) as SchemaKey[]
+  const names = keys.map(capitalize)
+  if (names.length === 1) return names[0]
+  if (names.length === 2) return `${names[0]} or ${names[1]}`
+  const head = names.slice(0, -1).join(', ')
+  return `${head}, or ${names[names.length - 1]}`
+}
 
 const steps = [
   {
@@ -10,7 +25,7 @@ const steps = [
     icon: Database01Icon,
     title: 'Choose a schema',
     description:
-      'Select from Users, Orders, or Products. The builder adapts — showing the right fields, operators, and input types for each.',
+      'Select from {schemas}. The builder adapts — showing the right fields, operators, and input types for each.',
   },
   {
     number: '02',
@@ -57,6 +72,8 @@ const headingVariants = {
 
 
 export default function HowItWorks() {
+  const description = steps[0].description.replace('{schemas}', schemaList())
+
   return (
     <section
       id="how-it-works"
@@ -81,7 +98,7 @@ export default function HowItWorks() {
 
           {/* Steps */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {steps.map((step) => (
+            {steps.map((step, i) => (
               <motion.div
                 key={step.number}
                 variants={cardVariants}
@@ -103,7 +120,7 @@ export default function HowItWorks() {
                     {step.title}
                   </h3>
                   <p className="text-sm text-text-secondary leading-relaxed">
-                    {step.description}
+                    {i === 0 ? description : step.description}
                   </p>
                 </div>
               </motion.div>
