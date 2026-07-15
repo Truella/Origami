@@ -25,7 +25,7 @@ export interface FieldSchema {
 
 export type SchemaDefinition = Record<string, FieldSchema>
 
-export type SchemaKey = 'users' | 'orders' | 'products'
+export type SchemaKey = 'users' | 'orders' | 'products' | 'employees' | 'books'
 
 export interface RuleNode {
   id: string
